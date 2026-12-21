@@ -181,7 +181,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
     <p class="hint">Ordner wie im Explorer: Notizbücher und Ordner per Drag &amp; Drop (Maus) oder über «⋯ › Verschieben» einsortieren. PDF-Vorlagen bleiben als Original geschützt; erstelle eine Kopie, um eine eigene Version zu bearbeiten, oder eine Notiz pro Gespräch. Über «⋯ › Teilen / Exportieren» speicherst du Notizbücher und Notizen als PDF oder JSON in deiner Cloud.</p><p class="hint" style="margin-top:8px">Funktioniert mit Apple Pencil (iPad, Safari), Microsoft Surface Pen und Lenovo Pen (Windows, Edge/Chrome) sowie Android-Stiften (Chrome).</p>
     <footer class="foot">© Rocco Lauria 2027</footer>
   </div>
-  <input type="file" id="fImport" accept="application/json,.json" hidden>
+  <input type="file" id="fImport" accept="application/json,.json,text/plain,.txt" hidden>
   <input type="file" id="fPdf" accept="application/pdf,.pdf" hidden>
 </section>
 
@@ -416,6 +416,12 @@ const D = {
 'Als JSON-Datei (wieder importierbar)':['As JSON file (re-importable)','En fichier JSON (réimportable)','Come file JSON (reimportabile)'],
 'Ordner exportieren (JSON)':['Export folder (JSON)','Exporter le dossier (JSON)','Esporta cartella (JSON)'],
 'PDF wird erstellt …':['Creating PDF …','Création du PDF …','Creazione PDF …'],
+'Datei bereit':['File ready','Fichier prêt','File pronto'],
+'Wähle im nächsten Schritt die App, z. B. Google Drive, OneDrive, Dateien oder Mail, und dort den Ordner.':['In the next step, choose the app, e.g. Google Drive, OneDrive, Files or Mail, and the folder there.','À l’étape suivante, choisis l’app, p. ex. Google Drive, OneDrive, Fichiers ou Mail, puis le dossier.','Nel passo successivo scegli l’app, ad es. Google Drive, OneDrive, File o Mail, e lì la cartella.'],
+'Teilen / In App speichern …':['Share / save to app …','Partager / enregistrer dans une app …','Condividi / salva in un’app …'],
+'Herunterladen':['Download','Télécharger','Scarica'],
+'Datei übergeben':['File handed over','Fichier transmis','File inviato'],
+'Teilen nicht möglich, die Datei wird heruntergeladen.':['Sharing not possible, downloading the file instead.','Partage impossible, le fichier est téléchargé.','Condivisione non possibile, il file viene scaricato.'],
 'Datei gespeichert':['File saved','Fichier enregistré','File salvato'],
 'Dieses Notizbuch ist leer.':['This notebook is empty.','Ce carnet est vide.','Questo quaderno è vuoto.'],
 '» teilen':['» – share','» – partager','» – condividi'],
@@ -1354,18 +1360,45 @@ $('bNew').onclick = newNotebookDialog;
 
 /* Teilen / Exportieren: PDF oder JSON pro Notizbuch, Notiz, Vorlage oder Ordner */
 const safeName = s => (String(s).replace(/[^\p{L}\p{N} ._-]+/gu, '-').replace(/\s+/g, ' ').trim() || 'Digital Notepad').slice(0, 80);
-async function deliverFile(blob, filename){
-  if(!HAS_CLAUDE && navigator.canShare){   // Android: Teilen-Menü, z. B. OneDrive, Google Drive, Mail
-    const file = new File([blob], filename, {type:blob.type});
-    if(navigator.canShare({files:[file]})){ try { await navigator.share({files:[file], title:filename}); return true; } catch(e){ if(e && e.name==='AbortError') return false; } }
-  }
-  try {
-    const dl = HAS_CLAUDE ? await window.claude.use('downloads') : null;
-    if(dl){ await dl.save({filename, data:blob}); toast('Datei gespeichert'); return true; }
-  } catch(e){ if(e && (e.code==='declined' || e.code==='rate_limited')) return false; }
+/* Datei an eine App übergeben: Teilen-Menü (Android / iOS: Drive, OneDrive, Dateien, Mail …) oder Download */
+function shareableFile(blob, filename){
+  if(!navigator.canShare) return null;
+  const ok = f => { try { return navigator.canShare({files:[f]}); } catch(e){ return false; } };
+  let f = new File([blob], filename, {type:blob.type});
+  if(ok(f)) return f;
+  // Chrome auf Android teilt keine .json-Dateien: gleicher Inhalt als .txt, der Import nimmt beides an
+  if(/\.json$/i.test(filename)){ f = new File([blob], filename.replace(/\.json$/i, '.txt'), {type:'text/plain'}); if(ok(f)) return f; }
+  return null;
+}
+function downloadBlob(blob, filename){
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename;
   document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 20000);
-  return true;
+}
+async function deliverFile(blob, filename){
+  if(HAS_CLAUDE){
+    try {
+      const dl = await window.claude.use('downloads');
+      if(dl){ await dl.save({filename, data:blob}); toast('Datei gespeichert'); return true; }
+    } catch(e){ if(e && (e.code==='declined' || e.code==='rate_limited')) return false; }
+    downloadBlob(blob, filename); return true;
+  }
+  const file = shareableFile(blob, filename);
+  const size = blob.size < 1048576 ? Math.max(1, Math.round(blob.size/1024)) + ' KB' : (blob.size/1048576).toFixed(1) + ' MB';
+  return new Promise(res => {
+    let result = false;
+    const d = modal(`<form method="dialog"><h3>Datei bereit</h3><p><span translate="no">${esc(filename)}</span> · ${size}</p>`
+      + (file ? `<p class="hint">Wähle im nächsten Schritt die App, z. B. Google Drive, OneDrive, Dateien oder Mail, und dort den Ordner.</p>` : '')
+      + `<div class="row" style="flex-wrap:wrap">`
+      + (file ? `<button class="btn primary" type="button" id="dShare">Teilen / In App speichern …</button>` : '')
+      + `<button class="btn${file ? '' : ' primary'}" type="button" id="dDl">Herunterladen</button><button class="btn" value="cancel">Abbrechen</button></div></form>`);
+    d.addEventListener('close', ()=>res(result));
+    const sh = d.querySelector('#dShare');
+    if(sh) sh.onclick = async () => {
+      try { await navigator.share({files:[file], title:file.name}); result = true; d.close(); toast('Datei übergeben'); }
+      catch(e){ if(e && e.name==='AbortError') return; toast('Teilen nicht möglich, die Datei wird heruntergeladen.'); downloadBlob(blob, filename); result = true; d.close(); }
+    };
+    d.querySelector('#dDl').onclick = () => { downloadBlob(blob, filename); result = true; d.close(); toast('Datei gespeichert'); };
+  });
 }
 function shareMenu(anchor, n){
   openPop(anchor, `<h4>«<span translate="no">${esc(n.name)}</span>» teilen</h4><div class="prow" style="flex-direction:column;align-items:stretch"><button class="btn primary" id="xPdf">Als PDF</button><button class="btn" id="xJson">Als JSON-Datei (wieder importierbar)</button></div>`, p => {

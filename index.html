@@ -217,7 +217,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .selbox.below .selbar{bottom:auto;top:100%;transform:translate(-50%,8px)}
 .selbar button{color:#fff;font-size:13px;font-weight:600;padding:8px 12px;border-radius:8px;min-height:38px}
 .selbar button:hover{background:#ffffff22}
-.pind{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;background:rgba(28,30,38,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.2);padding:4px 4px 4px 16px;font-size:13px;z-index:5;white-space:nowrap;-webkit-user-select:none;user-select:none}
+.pind{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:2px;background:rgba(28,30,38,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.2);padding:4px;font-size:13px;z-index:5;white-space:nowrap;-webkit-user-select:none;user-select:none}
 .pind button{color:#fff;width:36px;height:36px;border-radius:50%;display:grid;place-items:center}
 .pind button:hover{background:#ffffff1f}
 .pind svg{width:20px;height:20px}
@@ -278,6 +278,7 @@ dialog.m p{margin:0;color:var(--muted)}
     <button class="zl" id="bZoom" title="Auf Breite zurücksetzen">100%</button>
     <button class="ib" id="bZoomIn" title="Vergrössern" aria-label="Vergrössern"></button>
     <span class="sep"></span>
+    <button class="ib" id="bLock" title="Ansicht sperren: kein Verschieben oder Zoomen mit der Hand" aria-label="Ansicht sperren"></button>
     <button class="ib" id="bFinger" title="Mit dem Finger zeichnen" aria-label="Fingerzeichnen"></button>
     <button class="ib" id="bMode" title="Hell / Dunkel" aria-label="Hell- oder Dunkelmodus"></button>
     <button class="ib" id="bFull" title="Vollbild" aria-label="Vollbild"></button>
@@ -285,7 +286,7 @@ dialog.m p{margin:0;color:var(--muted)}
   </div>
   <div id="roBanner" hidden><span><b>Original-Vorlage</b> – schreibgeschützt, damit sie unverändert bleibt.</span><button class="btn primary" id="roFrom">Neue Notiz daraus</button><button class="btn" id="roCopy">Kopie bearbeiten</button></div>
   <div id="scroller"><div id="pages"></div></div>
-  <div class="pind"><span id="pLabel">Seite 1 / 1</span><button id="bAddPage" title="Neue Seite nach dieser" aria-label="Neue Seite"></button></div>
+  <div class="pind"><button id="bPrev" title="Vorherige Seite" aria-label="Vorherige Seite"></button><span id="pLabel">Seite 1 / 1</span><button id="bNext" title="Nächste Seite" aria-label="Nächste Seite"></button><button id="bAddPage" title="Neue Seite nach dieser" aria-label="Neue Seite"></button></div>
   <div class="ecopy">© Rocco Lauria 2027</div>
   <div id="ecur" hidden></div>
 </section>
@@ -327,6 +328,9 @@ const ICON = {
   redo:['M15 14l5-5-5-5','M20 9H9.5a5.5 5.5 0 000 11H13'],
   page:['M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z','M14 2v6h6','M8 13h8','M8 17h6'],
   minus:['M5 12h14'], plus:['M12 5v14','M5 12h14'],
+  lock:['M7 11V7a5 5 0 0110 0v4','M5 11h14v10H5z','M12 15v2'],
+  unlock:['M7 11V7a5 5 0 019.9-1','M5 11h14v10H5z'],
+  left:['M15 18l-6-6 6-6'], right:['M9 18l6-6-6-6'],
   hand:['M18 11V6a2 2 0 00-4 0v5','M14 10V4a2 2 0 00-4 0v6','M10 10.5V6a2 2 0 00-4 0v8','M18 8a2 2 0 014 0v6a8 8 0 01-8 8h-2c-2.8 0-4.5-.9-6-2.4l-3.6-3.6a2 2 0 012.8-2.8L7 15'],
   sun:['M12 2v2','M12 20v2','M4.9 4.9l1.4 1.4','M17.7 17.7l1.4 1.4','M2 12h2','M20 12h2','M4.9 19.1l1.4-1.4','M17.7 6.3l1.4-1.4','M12 16a4 4 0 100-8 4 4 0 000 8z'],
   moon:['M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z'],
@@ -488,6 +492,12 @@ const D = {
 'Auf Breite zurücksetzen':['Reset to width','Ajuster à la largeur','Adatta alla larghezza'],
 'Mit dem Finger zeichnen':['Draw with finger','Dessiner au doigt','Disegna con il dito'],
 'Fingerzeichnen':['Finger drawing','Dessin au doigt','Disegno con il dito'],
+'Ansicht sperren: kein Verschieben oder Zoomen mit der Hand':['Lock view: no moving or zooming by hand','Verrouiller la vue : pas de déplacement ni de zoom avec la main','Blocca vista: niente spostamento o zoom con la mano'],
+'Ansicht sperren':['Lock view','Verrouiller la vue','Blocca vista'],
+'Vorherige Seite':['Previous page','Page précédente','Pagina precedente'],
+'Nächste Seite':['Next page','Page suivante','Pagina successiva'],
+'Ansicht gesperrt: Die Hand verschiebt und zoomt nichts mehr. Blättern mit ‹ › unten.':['View locked: your hand no longer moves or zooms. Turn pages with ‹ › below.','Vue verrouillée : la main ne déplace et ne zoome plus. Change de page avec ‹ › en bas.','Vista bloccata: la mano non sposta né ingrandisce più. Sfoglia con ‹ › in basso.'],
+'Ansicht frei: Finger scrollt, zwei Finger zoomen':['View unlocked: finger scrolls, two fingers zoom','Vue libre : le doigt fait défiler, deux doigts zooment','Vista libera: il dito scorre, due dita ingrandiscono'],
 'Hell / Dunkel':['Light / dark','Clair / sombre','Chiaro / scuro'],
 'Hell- oder Dunkelmodus':['Light or dark mode','Mode clair ou sombre','Modalità chiara o scura'],
 'Vollbild':['Full screen','Plein écran','Schermo intero'],
@@ -1475,7 +1485,7 @@ document.querySelectorAll('[data-tool]').forEach(b => { b.innerHTML = ico(b.data
 $('bUndo').innerHTML = ico('undo'); $('bRedo').innerHTML = ico('redo');
 $('bPage').innerHTML = ico('page'); $('bZoomOut').innerHTML = ico('minus'); $('bZoomIn').innerHTML = ico('plus');
 $('bShapes').innerHTML = ico('shapes');
-$('bFinger').innerHTML = ico('hand'); $('bFull').innerHTML = ico('full'); $('bAddPage').innerHTML = ico('plus');
+$('bFinger').innerHTML = ico('hand'); $('bPrev').innerHTML = ico('left'); $('bNext').innerHTML = ico('right'); $('bFull').innerHTML = ico('full'); $('bAddPage').innerHTML = ico('plus');
 
 function setTool(t){ if(t!==settings.tool) clearSelection(); settings.tool = t; if(isPen(t)) settings.penType = t; saveSettings(); updateToolbar(); }
 function updateToolbar(){
@@ -1492,6 +1502,7 @@ function updateToolbar(){
   } else $('sizes').innerHTML = '';
   $('bUndo').disabled = !undoStack.length; $('bRedo').disabled = !redoStack.length;
   $('bFinger').classList.toggle('on', settings.fingerDraw);
+  $('bLock').innerHTML = ico(settings.viewLock ? 'lock' : 'unlock'); $('bLock').classList.toggle('on', !!settings.viewLock);
   $('bShapes').classList.toggle('on', !!settings.shapes);
 }
 $('sizes').onclick = e => { const b = e.target.closest('[data-s]'); if(b){ settings[settings.tool].size = +b.dataset.s; saveSettings(); updateToolbar(); } };
@@ -1515,6 +1526,9 @@ $('bPenGrp').onclick = () => { if(popEl){ closePop(); return; } if(isPen(setting
 document.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => { if(popEl){ closePop(); return; } if(settings.tool===b.dataset.tool) toolPop(b); else setTool(b.dataset.tool); });
 $('bColor').onclick = () => { if(popEl){ closePop(); return; } toolPop($('bColor')); };
 $('bShapes').onclick = () => { settings.shapes = !settings.shapes; saveSettings(); updateToolbar(); toast(settings.shapes ? 'Formerkennung an: Kreis, Rechteck, Dreieck und Linien werden begradigt' : 'Formerkennung aus (Tipp: am Ende des Strichs kurz halten begradigt trotzdem)', 3500); };
+$('bLock').onclick = () => { settings.viewLock = !settings.viewLock; saveSettings(); updateToolbar(); toast(settings.viewLock ? 'Ansicht gesperrt: Die Hand verschiebt und zoomt nichts mehr. Blättern mit ‹ › unten.' : 'Ansicht frei: Finger scrollt, zwei Finger zoomen', 3500); };
+const goPage = d => { const i = clamp(currentIndex()+d, 0, pages.length-1); scroller.scrollTo({top:pages[i].el.offsetTop-12, behavior:'smooth'}); };
+$('bPrev').onclick = () => goPage(-1); $('bNext').onclick = () => goPage(1);
 $('bFinger').onclick = () => { settings.fingerDraw = !settings.fingerDraw; saveSettings(); updateToolbar(); toast(settings.fingerDraw ? 'Finger zeichnet (zwei Finger scrollen und zoomen)' : 'Finger scrollt, Stift zeichnet'); };
 $('bFull').onclick = () => {
   const de = document.documentElement, fs = document.fullscreenElement || document.webkitFullscreenElement;
@@ -2006,7 +2020,9 @@ scroller.addEventListener('pointerdown', e => {
     touches.set(e.pointerId, {x:e.clientX, y:e.clientY});
     try { scroller.setPointerCapture(e.pointerId); } catch(_){}
     if(drawing && drawing.type!=='touch') return;                 // Handballen während der Stift schreibt
-    if(performance.now()-lastPen < 500) return;                    // Stift war eben noch aktiv
+    if(performance.now()-lastPen < 1200) return;                   // Stift war eben noch aktiv
+    if((e.width||0) > 40 || (e.height||0) > 40) return;            // grosse Auflagefläche = Handballen
+    if(settings.viewLock && !settings.fingerDraw){ if(sel && touches.size===1){ /* Auswahl darf verschoben werden */ } else return; }
     const onSel = sel && touches.size===1 && (()=>{ const pe = e.target.closest('.page'); if(!pe || pe!==sel.pg.el) return false; const [x,y] = toPage(e, pe.getBoundingClientRect(), sel.pg), b = sel.bb; return x>b.x0-14 && x<b.x1+14 && y>b.y0-14 && y<b.y1+14; })();
     if(readOnly || (!onSel && !(settings.fingerDraw && touches.size===1))){
       if(drawing && drawing.type==='touch') cancelInput();
@@ -2060,7 +2076,7 @@ scroller.addEventListener('touchmove', e => { if(e.cancelable) e.preventDefault(
 for(const g of ['gesturestart','gesturechange','gestureend']) document.addEventListener(g, e => e.preventDefault(), {passive:false});
 scroller.addEventListener('dblclick', e => e.preventDefault());
 scroller.addEventListener('selectstart', e => e.preventDefault());
-scroller.addEventListener('wheel', e => { if(e.ctrlKey || e.metaKey){ e.preventDefault(); setZoom(zoom * (e.deltaY < 0 ? 1.1 : 1/1.1), e.clientX, e.clientY); } }, {passive:false});
+scroller.addEventListener('wheel', e => { if((e.ctrlKey || e.metaKey) && settings.viewLock){ e.preventDefault(); return; } if(e.ctrlKey || e.metaKey){ e.preventDefault(); setZoom(zoom * (e.deltaY < 0 ? 1.1 : 1/1.1), e.clientX, e.clientY); } }, {passive:false});
 
 addEventListener('keydown', e => {
   if($('editor').hidden || document.querySelector('dialog[open]')) return;

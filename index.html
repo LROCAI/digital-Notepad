@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Notizblock</title>
-<meta name="claude:search" content="Handschriftliche Notiz-App im Stil eines digitalen Notizblocks. Man legt Notizbücher an, importiert PDFs als wiederverwendbare Vorlagen (z. B. Checklisten) und schreibt mit Füller, Kugelschreiber, Bleistift, Filzstift oder Textmarker auf Seiten mit Vorlagen wie liniert, kariert, gepunktet, Cornell oder Wochenplaner. Mit Formerkennung, Handschrift-zu-Text, Lasso zum Markieren und Verschieben, Radierer, Rückgängig, Zoom und Handballen-Erkennung für Apple Pencil, Surface Pen und Android-Stifte. Ähnlich wie Noteshelf oder GoodNotes.">
+<title>Digital Notepad</title>
+<meta name="claude:search" content="Digital Notepad: handschriftliche Notiz-App im Stil eines digitalen Notizblocks. Man legt Notizbücher an, importiert PDFs als wiederverwendbare Vorlagen (z. B. Checklisten) und schreibt mit Füller, Kugelschreiber, Bleistift, Filzstift oder Textmarker auf Seiten mit Vorlagen wie liniert, kariert, gepunktet, Cornell oder Wochenplaner. Mit Formerkennung, Handschrift-zu-Text, Lasso zum Markieren und Verschieben, Radierer, Rückgängig, Zoom und Handballen-Erkennung für Apple Pencil, Surface Pen und Android-Stifte. Ähnlich wie Noteshelf oder GoodNotes.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#20242c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Notizblock">
+<meta name="apple-mobile-web-app-title" content="Digital Notepad">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>try{var m=localStorage.getItem('nb-mode')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.mode=m;}catch(e){}</script>
@@ -96,6 +96,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .cover::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.18),transparent 45%)}
 .cover b{position:relative;z-index:1;background:rgba(255,255,255,.94);color:#20242c;border-radius:6px;padding:8px 10px;font-size:14px;width:100%;overflow-wrap:anywhere}
 .cover.pdf{background:#fff;border-radius:6px;padding:0}
+.cover.doc{background:#fff;border-radius:4px;padding:0;box-shadow:0 1px 2px rgba(0,0,0,.12),0 8px 20px rgba(0,0,0,.1);clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,0 100%)}
+.cover.doc::before{left:auto;right:0;top:0;bottom:auto;width:22px;height:22px;background:linear-gradient(225deg,transparent 50%,#d9dbe3 50%);z-index:2}
+.cover.doc::after{display:none}
+.cover.doc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+.badge.note{background:#5b5bd6;left:8px;right:auto;top:auto;bottom:8px}
 .cover.pdf::before{display:none}
 .cover.pdf img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
 .badge{position:absolute;top:8px;right:8px;z-index:2;color:#fff;font:700 11px/1 system-ui;padding:5px 7px;border-radius:5px}
@@ -138,7 +143,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 </style>
 <section id="library">
   <aside id="side">
-    <div class="brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4z"/></svg></span>Notizblock</div>
+    <div class="brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4z"/></svg></span>Digital Notepad</div>
     <button class="snav" data-view="recent"></button>
     <button class="snav" data-view="root"></button>
     <div id="tree"></div>
@@ -168,7 +173,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
     </div>
     <p class="secp" id="vhint"></p>
     <div id="content"></div>
-    <p class="hint">Ordner wie im Explorer: Notizbücher und Ordner per Drag &amp; Drop (Maus) oder über «⋯ › Verschieben» einsortieren. PDF-Vorlagen bleiben als Original geschützt; erstelle eine Kopie, um eine eigene Version zu bearbeiten, oder ein neues Notizbuch pro Besuch.<br>Funktioniert mit Apple Pencil (iPad, Safari), Microsoft Surface Pen und Lenovo Pen (Windows, Edge/Chrome) sowie Android-Stiften (Chrome).</p>
+    <p class="hint">Ordner wie im Explorer: Notizbücher und Ordner per Drag &amp; Drop (Maus) oder über «⋯ › Verschieben» einsortieren. PDF-Vorlagen bleiben als Original geschützt; erstelle eine Kopie, um eine eigene Version zu bearbeiten, oder eine Notiz pro Gespräch. Über «⋯ › Teilen / Exportieren» speicherst du Notizbücher und Notizen als PDF oder JSON in deiner Cloud.</p><p class="hint" style="margin-top:8px">Funktioniert mit Apple Pencil (iPad, Safari), Microsoft Surface Pen und Lenovo Pen (Windows, Edge/Chrome) sowie Android-Stiften (Chrome).</p>
     <footer class="foot">© Rocco Lauria 2027</footer>
   </div>
   <input type="file" id="fImport" accept="application/json,.json" hidden>
@@ -273,7 +278,7 @@ dialog.m p{margin:0;color:var(--muted)}
     <button class="ib" id="bFull" title="Vollbild" aria-label="Vollbild"></button>
     <span class="gap"></span>
   </div>
-  <div id="roBanner" hidden><span><b>Original-Vorlage</b> – schreibgeschützt, damit sie unverändert bleibt.</span><button class="btn primary" id="roFrom">Neues Notizbuch daraus</button><button class="btn" id="roCopy">Kopie bearbeiten</button></div>
+  <div id="roBanner" hidden><span><b>Original-Vorlage</b> – schreibgeschützt, damit sie unverändert bleibt.</span><button class="btn primary" id="roFrom">Neue Notiz daraus</button><button class="btn" id="roCopy">Kopie bearbeiten</button></div>
   <div id="scroller"><div id="pages"></div></div>
   <div class="pind"><span id="pLabel">Seite 1 / 1</span><button id="bAddPage" title="Neue Seite nach dieser" aria-label="Neue Seite"></button></div>
   <div class="ecopy">© Rocco Lauria 2027</div>
@@ -359,19 +364,19 @@ const D = {
 'Dunkelmodus':['Dark mode','Mode sombre','Modalità scura'],
 'Hellmodus':['Light mode','Mode clair','Modalità chiara'],
 'Sprache':['Language','Langue','Lingua'],
-'Ordner wie im Explorer: Notizbücher und Ordner per Drag & Drop (Maus) oder über «⋯ › Verschieben» einsortieren. PDF-Vorlagen bleiben als Original geschützt; erstelle eine Kopie, um eine eigene Version zu bearbeiten, oder ein neues Notizbuch pro Besuch.':
- ['Folders like in Explorer: sort notebooks and folders by drag & drop (mouse) or via «⋯ › Move». PDF templates stay protected as originals; create a copy to edit your own version, or a new notebook for each visit.',
-  'Dossiers comme dans l’Explorateur : classe carnets et dossiers par glisser-déposer (souris) ou via «⋯ › Déplacer». Les modèles PDF restent protégés comme originaux ; crée une copie pour modifier ta propre version, ou un nouveau carnet par visite.',
-  'Cartelle come in Esplora risorse: ordina quaderni e cartelle con trascinamento (mouse) o tramite «⋯ › Sposta». I modelli PDF restano protetti come originali; crea una copia per modificare la tua versione, oppure un nuovo quaderno per ogni visita.'],
+'Ordner wie im Explorer: Notizbücher und Ordner per Drag & Drop (Maus) oder über «⋯ › Verschieben» einsortieren. PDF-Vorlagen bleiben als Original geschützt; erstelle eine Kopie, um eine eigene Version zu bearbeiten, oder eine Notiz pro Gespräch. Über «⋯ › Teilen / Exportieren» speicherst du Notizbücher und Notizen als PDF oder JSON in deiner Cloud.':
+ ['Folders like in Explorer: sort notebooks and folders by drag & drop (mouse) or via «⋯ › Move». PDF templates stay protected as originals; create a copy to edit your own version, or a note for each conversation. Use «⋯ › Share / export» to save notebooks and notes as PDF or JSON to your cloud.',
+  'Dossiers comme dans l’Explorateur : classe carnets et dossiers par glisser-déposer (souris) ou via «⋯ › Déplacer». Les modèles PDF restent protégés comme originaux ; crée une copie pour modifier ta propre version, ou une note par entretien. Avec «⋯ › Partager / exporter», enregistre carnets et notes en PDF ou JSON dans ton cloud.',
+  'Cartelle come in Esplora risorse: ordina quaderni e cartelle con trascinamento (mouse) o tramite «⋯ › Sposta». I modelli PDF restano protetti come originali; crea una copia per modificare la tua versione, oppure una nota per ogni colloquio. Con «⋯ › Condividi / esporta» salvi quaderni e note come PDF o JSON nel tuo cloud.'],
 'Funktioniert mit Apple Pencil (iPad, Safari), Microsoft Surface Pen und Lenovo Pen (Windows, Edge/Chrome) sowie Android-Stiften (Chrome).':
  ['Works with Apple Pencil (iPad, Safari), Microsoft Surface Pen and Lenovo Pen (Windows, Edge/Chrome) as well as Android styluses (Chrome).',
   'Fonctionne avec l’Apple Pencil (iPad, Safari), le Microsoft Surface Pen et le Lenovo Pen (Windows, Edge/Chrome) ainsi qu’avec les stylets Android (Chrome).',
   'Funziona con Apple Pencil (iPad, Safari), Microsoft Surface Pen e Lenovo Pen (Windows, Edge/Chrome) e con le penne Android (Chrome).'],
 'Die 30 zuletzt bearbeiteten Notizbücher aus allen Ordnern.':['The 30 most recently edited notebooks from all folders.','Les 30 derniers carnets modifiés, tous dossiers confondus.','I 30 quaderni modificati più di recente, da tutte le cartelle.'],
-'Originale sind schreibgeschützt. «Neues Notizbuch daraus» für einen Besuch, «Kopie erstellen» für eine eigene, bearbeitbare Version der Vorlage.':
- ['Originals are read-only. «New notebook from it» for a visit, «Create copy» for your own editable version of the template.',
-  'Les originaux sont protégés en écriture. «Nouveau carnet à partir de celui-ci» pour une visite, «Créer une copie» pour ta propre version modifiable du modèle.',
-  'Gli originali sono protetti da scrittura. «Nuovo quaderno da questo» per una visita, «Crea copia» per una tua versione modificabile del modello.'],
+'Originale sind schreibgeschützt. «Neue Notiz daraus» für ein Gespräch oder Meeting, «Kopie erstellen» für eine eigene, bearbeitbare Version der Vorlage.':
+ ['Originals are read-only. «New note from it» for a conversation or meeting, «Create copy» for your own editable version of the template.',
+  'Les originaux sont protégés en écriture. «Nouvelle note à partir de celui-ci» pour un entretien ou une réunion, «Créer une copie» pour ta propre version modifiable du modèle.',
+  'Gli originali sono protetti da scrittura. «Nuova nota da questo» per un colloquio o una riunione, «Crea copia» per una tua versione modificabile del modello.'],
 'Nichts gefunden.':['Nothing found.','Aucun résultat.','Nessun risultato.'],
 'Noch keine PDF-Vorlagen. Lade z. B. deine Besuchs-Checkliste hoch.':['No PDF templates yet. Upload your visit checklist, for example.','Pas encore de modèles PDF. Importe par exemple ta checklist de visite.','Ancora nessun modello PDF. Carica ad esempio la tua checklist per le visite.'],
 'Noch keine Notizbücher.':['No notebooks yet.','Pas encore de carnets.','Ancora nessun quaderno.'],
@@ -389,7 +394,20 @@ const D = {
 'Als Vorlage speichern':['Save as template','Enregistrer comme modèle','Salva come modello'],
 'Farbe ändern':['Change colour','Changer la couleur','Cambia colore'],
 'Löschen':['Delete','Supprimer','Elimina'],
-'Neues Notizbuch daraus':['New notebook from it','Nouveau carnet à partir de celui-ci','Nuovo quaderno da questo'],
+'Neue Notiz daraus':['New note from it','Nouvelle note à partir de celui-ci','Nuova nota da questo'],
+'Neue Gesprächsnotiz aus Vorlage':['New meeting note from template','Nouvelle note d’entretien à partir d’un modèle','Nuova nota di colloquio da modello'],
+'Notiz':['Note','Note','Nota'],
+'Gesprächsnotiz':['Meeting note','Note d’entretien','Nota di colloquio'],
+'Notiz löschen?':['Delete note?','Supprimer la note ?','Eliminare la nota?'],
+'Notiz umbenennen':['Rename note','Renommer la note','Rinomina nota'],
+'Teilen / Exportieren …':['Share / export …','Partager / exporter …','Condividi / esporta …'],
+'Als PDF':['As PDF','En PDF','Come PDF'],
+'Als JSON-Datei (wieder importierbar)':['As JSON file (re-importable)','En fichier JSON (réimportable)','Come file JSON (reimportabile)'],
+'Ordner exportieren (JSON)':['Export folder (JSON)','Exporter le dossier (JSON)','Esporta cartella (JSON)'],
+'PDF wird erstellt …':['Creating PDF …','Création du PDF …','Creazione PDF …'],
+'Datei gespeichert':['File saved','Fichier enregistré','File salvato'],
+'Dieses Notizbuch ist leer.':['This notebook is empty.','Ce carnet est vide.','Questo quaderno è vuoto.'],
+'» teilen':['» – share','» – partager','» – condividi'],
 'Kopie erstellen':['Create copy','Créer une copie','Crea copia'],
 'Ansehen (schreibgeschützt)':['View (read-only)','Afficher (protégé)','Visualizza (protetto)'],
 'Vorlage bearbeiten':['Edit template','Modifier le modèle','Modifica modello'],
@@ -538,6 +556,7 @@ const W = (de, lang) => { const e = D[de]; return e ? e[L3(lang)] : de; };
 // Muster für Texte mit Namen und Zahlen
 const P = [
  [/^Seite (\d+) \/ (\d+)$/, (l,a,b) => `${W('Seite',l)} ${a} / ${b}`],
+ [/^Seite (\d+) von (\d+) wird exportiert …$/, (l,a,b) => [`Exporting page ${a} of ${b} …`,`Export de la page ${a} sur ${b} …`,`Esportazione pagina ${a} di ${b} …`][L3(l)]],
  [/^Seite (\d+) von (\d+) wird aufbereitet …$/, (l,a,b) => [`Preparing page ${a} of ${b} …`,`Préparation de la page ${a} sur ${b} …`,`Preparazione pagina ${a} di ${b} …`][L3(l)]],
  [/^Seite (\d+) wird mit allen Notizen endgültig gelöscht\.$/, (l,a) => [`Page ${a} will be permanently deleted with all its notes.`,`La page ${a} sera définitivement supprimée avec toutes ses notes.`,`La pagina ${a} verrà eliminata definitivamente con tutte le note.`][L3(l)]],
  [/^Vorlage für Seite (\d+)( \(unter dem PDF\))?$/, (l,a,u) => [`Template for page ${a}${u?' (under the PDF)':''}`,`Modèle pour la page ${a}${u?' (sous le PDF)':''}`,`Modello per la pagina ${a}${u?' (sotto il PDF)':''}`][L3(l)]],
@@ -1054,14 +1073,15 @@ function tileFolder(f, list){
   if(list) return `<div class="row" data-folder="${esc(f.id)}" data-drop="${esc(f.id)}" draggable="true" data-drag="fd:${esc(f.id)}"><span class="ricon">${FOLDER_SVG}</span><span class="rname" translate="no">${esc(f.name)}</span><span class="rinfo">${folderCounts(f)}</span><span class="rdate"></span><button class="more" data-fmore="${esc(f.id)}" aria-label="Optionen">⋯</button></div>`;
   return `<div class="nb" data-folder="${esc(f.id)}" data-drop="${esc(f.id)}" draggable="true" data-drag="fd:${esc(f.id)}" role="button" tabindex="0"><div class="folder">${FOLDER_SVG}<small>${folderCounts(f)}</small></div><div class="meta"><span><strong translate="no">${esc(f.name)}</strong>Ordner</span><button class="more" data-fmore="${esc(f.id)}" aria-label="Optionen">⋯</button></div></div>`;
 }
+const isNote = n => n.kind==='note' || (n.kind!=='template' && !!n.source);
 function tileBook(n, list, showPath){
-  const isT = n.kind==='template', pages = `${n.pageOrder.length} ${n.pageOrder.length===1?'Seite':'Seiten'}`;
+  const isT = n.kind==='template', note = isNote(n), pages = `${n.pageOrder.length} ${n.pageOrder.length===1?'Seite':'Seiten'}`;
   const sub = showPath ? (isT ? 'PDF-Vorlage' : (pathOf(n.folderId).map(f=>f.name).join(' › ') || 'Meine Notizbücher')) : '';
-  const badge = isT ? `<span class="badge ${n.locked!==false?'orig':'copy'}">${n.locked!==false?'Original':'Kopie'}</span>` : '';
+  const badge = isT ? `<span class="badge ${n.locked!==false?'orig':'copy'}">${n.locked!==false?'Original':'Kopie'}</span>` : note ? `<span class="badge note">Notiz</span>` : '';
   const attrs = `data-book="${esc(n.id)}" ${isT?'':`draggable="true" data-drag="nb:${esc(n.id)}"`}`;
-  if(list) return `<div class="row" ${attrs}><span class="ricon" style="background:${isT?'#fff':esc(n.color)}">${n.thumb?`<img alt="" data-asset="${esc(n.thumb)}">`:''}</span><span class="rname"><span translate="no">${esc(n.name)}</span>${sub?`<small>${esc(sub)}</small>`:''}${isT?`<small>${n.locked!==false?'Original (schreibgeschützt)':'Kopie (bearbeitbar)'}</small>`:''}</span><span class="rinfo">${pages}</span><span class="rdate">${fmtDate(n.updated)}</span><button class="more" data-more="${esc(n.id)}" aria-label="Optionen">⋯</button></div>`;
-  const cover = n.thumb ? `<div class="cover pdf"><img alt="" data-asset="${esc(n.thumb)}">${badge}</div>` : `<div class="cover" style="background:${esc(n.color)}">${badge}<b translate="no">${esc(n.name)}</b></div>`;
-  return `<div class="nb" ${attrs} role="button" tabindex="0">${cover}<div class="meta"><span>${n.thumb?`<strong translate="no">${esc(n.name)}</strong>`:''}${sub?esc(sub)+' · ':''}${pages} · ${fmtDate(n.updated)}</span><button class="more" data-more="${esc(n.id)}" aria-label="Optionen">⋯</button></div></div>`;
+  if(list) return `<div class="row" ${attrs}><span class="ricon" style="background:${isT||note?'#fff':esc(n.color)}">${n.thumb?`<img alt="" data-asset="${esc(n.thumb)}">`:''}</span><span class="rname"><span translate="no">${esc(n.name)}</span>${sub?`<small>${esc(sub)}</small>`:''}${isT?`<small>${n.locked!==false?'Original (schreibgeschützt)':'Kopie (bearbeitbar)'}</small>`:note?'<small>Gesprächsnotiz</small>':''}</span><span class="rinfo">${pages}</span><span class="rdate">${fmtDate(n.updated)}</span><button class="more" data-more="${esc(n.id)}" aria-label="Optionen">⋯</button></div>`;
+  const cover = note ? `<div class="cover doc">${n.thumb?`<img alt="" data-asset="${esc(n.thumb)}">`:''}${badge}</div>` : n.thumb ? `<div class="cover pdf"><img alt="" data-asset="${esc(n.thumb)}">${badge}</div>` : `<div class="cover" style="background:${esc(n.color)}">${badge}<b translate="no">${esc(n.name)}</b></div>`;
+  return `<div class="nb" ${attrs} role="button" tabindex="0">${cover}<div class="meta"><span>${n.thumb||note?`<strong translate="no">${esc(n.name)}</strong>`:''}${sub?esc(sub)+' · ':''}${pages} · ${fmtDate(n.updated)}</span><button class="more" data-more="${esc(n.id)}" aria-label="Optionen">⋯</button></div></div>`;
 }
 let thumbUrls = [];
 async function renderLib(){
@@ -1077,7 +1097,7 @@ async function renderLib(){
     fl = folders.filter(f=>f.name.toLowerCase().includes(q)).sort(byName);
     bl = sorted(allBooks.filter(n=>n.name.toLowerCase().includes(q))); showPath = true;
   } else if(libView.type==='recent'){ bl = [...notebooks].sort((a,b)=>b.updated-a.updated).slice(0,30); showPath = true; hint = 'Die 30 zuletzt bearbeiteten Notizbücher aus allen Ordnern.'; }
-  else if(libView.type==='templates'){ bl = sorted(templates); hint = 'Originale sind schreibgeschützt. «Neues Notizbuch daraus» für einen Besuch, «Kopie erstellen» für eine eigene, bearbeitbare Version der Vorlage.'; }
+  else if(libView.type==='templates'){ bl = sorted(templates); hint = 'Originale sind schreibgeschützt. «Neue Notiz daraus» für ein Gespräch oder Meeting, «Kopie erstellen» für eine eigene, bearbeitbare Version der Vorlage.'; }
   else { const fid = libView.type==='folder' ? libView.id : null; fl = folders.filter(f=>(f.parentId||null)===fid).sort(byName); bl = sorted(notebooks.filter(n=>(n.folderId||null)===fid)); }
   $('vhint').textContent = hint; $('vhint').hidden = !hint;
   const items = fl.map(f=>tileFolder(f, list)).join('') + bl.map(n=>tileBook(n, list, showPath)).join('');
@@ -1161,8 +1181,12 @@ async function newFolder(parentId){
 $('bNewFolder').onclick = () => newFolder(libView.type==='folder' ? libView.id : null);
 function folderMenu(anchor, id){
   const f = folderById(id);
-  openPop(anchor, `<div class="prow" style="flex-direction:column;align-items:stretch"><button class="btn" id="fOpen">Öffnen</button><button class="btn" id="fSub">Neuer Unterordner</button><button class="btn" id="fRen">Umbenennen</button><button class="btn" id="fMove">Verschieben …</button><button class="btn danger" id="fDel">Ordner löschen</button></div>`, p => {
+  openPop(anchor, `<div class="prow" style="flex-direction:column;align-items:stretch"><button class="btn" id="fOpen">Öffnen</button><button class="btn" id="fSub">Neuer Unterordner</button><button class="btn" id="fRen">Umbenennen</button><button class="btn" id="fMove">Verschieben …</button><button class="btn" id="fExp">Ordner exportieren (JSON)</button><button class="btn danger" id="fDel">Ordner löschen</button></div>`, p => {
     p.querySelector('#fOpen').onclick = () => { closePop(); setView({type:'folder', id}); };
+    p.querySelector('#fExp').onclick = async () => { closePop();
+      const ids = descendants(id), fl = folders.filter(x=>ids.has(x.id)).map(x => x.id===id ? {...x, parentId:null} : x);
+      const books = notebooks.filter(n => ids.has(n.folderId));
+      await exportJson(books, fl, f.name); };
     p.querySelector('#fSub').onclick = () => { closePop(); newFolder(id); };
     p.querySelector('#fRen').onclick = async () => { closePop(); const v = await askText('Ordner umbenennen', f.name); if(v){ f.name = v; f.updated = Date.now(); await putMeta('folders', f); await loadLib(); renderLib(); } };
     p.querySelector('#fMove').onclick = async () => { closePop(); const t = await pickFolder(`«${f.name}» verschieben nach`, descendants(id)); if(t!==undefined) moveItem('fd', id, t); };
@@ -1191,8 +1215,8 @@ async function copyNotebook(src, patch){
   return n;
 }
 async function notebookFromTemplate(t){
-  const name = await askText('Neues Notizbuch aus Vorlage', `${t.name} – ${fmtDate(Date.now())}`, 'Erstellen'); if(name===null) return;
-  const n = await copyNotebook(t, {kind:'notebook', locked:false, name, folderId:curFolder(), color:COVERS[(notebooks.length+3) % COVERS.length], thumb:null, source:t.id});
+  const name = await askText('Neue Gesprächsnotiz aus Vorlage', `${t.name} – ${fmtDate(Date.now())}`, 'Erstellen'); if(name===null) return;
+  const n = await copyNotebook(t, {kind:'note', locked:false, name, folderId:curFolder(), color:'#ffffff', thumb:t.thumb||null, source:t.id});
   await loadLib(); openNotebook(n.id);
 }
 async function copyTemplate(t, open){
@@ -1205,23 +1229,24 @@ function bookMenu(anchor, id){
   const isT = n.kind==='template', locked = isT && n.locked!==false;
   const B = (i, l, c='') => `<button class="btn ${c}" id="${i}">${l}</button>`;
   const html = isT
-    ? B('mFrom','Neues Notizbuch daraus','primary') + B('mCopy','Kopie erstellen') + B('mOpen', locked ? 'Ansehen (schreibgeschützt)' : 'Vorlage bearbeiten') + B('mLock', locked ? 'Schreibschutz aufheben' : 'Als Original schützen') + B('mRen','Umbenennen') + B('mDel','Vorlage löschen','danger')
-    : B('mOpen','Öffnen','primary') + B('mRen','Umbenennen') + B('mDup','Duplizieren') + B('mMove','Verschieben …') + B('mTpl','Als Vorlage speichern') + B('mCol','Farbe ändern') + B('mDel','Löschen','danger');
+    ? B('mFrom','Neue Notiz daraus','primary') + B('mCopy','Kopie erstellen') + B('mShare','Teilen / Exportieren …') + B('mOpen', locked ? 'Ansehen (schreibgeschützt)' : 'Vorlage bearbeiten') + B('mLock', locked ? 'Schreibschutz aufheben' : 'Als Original schützen') + B('mRen','Umbenennen') + B('mDel','Vorlage löschen','danger')
+    : B('mOpen','Öffnen','primary') + B('mShare','Teilen / Exportieren …') + B('mRen','Umbenennen') + B('mDup','Duplizieren') + B('mMove','Verschieben …') + B('mTpl','Als Vorlage speichern') + (isNote(n) ? '' : B('mCol','Farbe ändern')) + B('mDel','Löschen','danger');
   openPop(anchor, `<div class="prow" style="flex-direction:column;align-items:stretch">${html}</div>`, p => {
     const on = (i, fn) => { const b = p.querySelector('#'+i); if(b) b.onclick = () => { closePop(); fn(); }; };
     on('mOpen', () => openNotebook(n.id));
+    on('mShare', () => shareMenu(anchor, n));
     on('mFrom', () => notebookFromTemplate(n));
     on('mCopy', () => copyTemplate(n, false));
     on('mLock', async () => {
       if(locked && !(await askConfirm('Schreibschutz aufheben?', `Danach kannst du direkt im Original «${n.name}» schreiben. Sicherer ist «Kopie erstellen».`, 'Aufheben'))) return;
       n.locked = !locked; await putMeta('notebooks', n); await loadLib(); renderLib(); });
-    on('mRen', async () => { const v = await askText(isT ? 'Vorlage umbenennen' : 'Notizbuch umbenennen', n.name); if(v){ n.name = v; await putMeta('notebooks', n); await loadLib(); renderLib(); } });
+    on('mRen', async () => { const v = await askText(isT ? 'Vorlage umbenennen' : isNote(n) ? 'Notiz umbenennen' : 'Notizbuch umbenennen', n.name); if(v){ n.name = v; await putMeta('notebooks', n); await loadLib(); renderLib(); } });
     on('mDup', async () => { await copyNotebook(n, {name:`${n.name} (Kopie)`}); await loadLib(); renderLib(); toast('Notizbuch dupliziert'); });
     on('mMove', async () => { const t = await pickFolder(`«${n.name}» verschieben nach`); if(t!==undefined) moveItem('nb', n.id, t); });
     on('mTpl', async () => { const v = await askText('Als Vorlage speichern', n.name, 'Speichern'); if(!v) return; await copyNotebook(n, {kind:'template', locked:true, name:v, folderId:null}); toast(`Vorlage «${v}» gespeichert`); await loadLib(); renderLib(); });
     on('mCol', async () => { n.color = COVERS[(COVERS.indexOf(n.color)+1)%COVERS.length]; await putMeta('notebooks', n); renderLib(); });
     on('mDel', async () => {
-      if(!(await askConfirm(isT ? 'Vorlage löschen?' : 'Notizbuch löschen?', isT ? `«${n.name}» wird entfernt. Notizbücher, die du daraus erstellt hast, bleiben erhalten.` : `«${n.name}» mit ${n.pageOrder.length} Seite(n) wird endgültig gelöscht.`))) return;
+      if(!(await askConfirm(isT ? 'Vorlage löschen?' : isNote(n) ? 'Notiz löschen?' : 'Notizbuch löschen?', isT ? `«${n.name}» wird entfernt. Notizbücher, die du daraus erstellt hast, bleiben erhalten.` : `«${n.name}» mit ${n.pageOrder.length} Seite(n) wird endgültig gelöscht.`))) return;
       await tomb('nb', n.id); for(const pid of n.pageOrder) await tomb('pg', pid);
       for(const pid of n.pageOrder) await DB.del('pages', pid);
       await DB.del('notebooks', n.id); await gcAssets(); await loadLib(); renderLib(); });
@@ -1276,6 +1301,78 @@ function newNotebookDialog(){
 }
 $('bNew').onclick = newNotebookDialog;
 
+/* Teilen / Exportieren: PDF oder JSON pro Notizbuch, Notiz, Vorlage oder Ordner */
+const safeName = s => (String(s).replace(/[^\p{L}\p{N} ._-]+/gu, '-').replace(/\s+/g, ' ').trim() || 'Digital Notepad').slice(0, 80);
+async function deliverFile(blob, filename){
+  if(!HAS_CLAUDE && navigator.canShare){   // Android: Teilen-Menü, z. B. OneDrive, Google Drive, Mail
+    const file = new File([blob], filename, {type:blob.type});
+    if(navigator.canShare({files:[file]})){ try { await navigator.share({files:[file], title:filename}); return true; } catch(e){ if(e && e.name==='AbortError') return false; } }
+  }
+  try {
+    const dl = HAS_CLAUDE ? await window.claude.use('downloads') : null;
+    if(dl){ await dl.save({filename, data:blob}); toast('Datei gespeichert'); return true; }
+  } catch(e){ if(e && (e.code==='declined' || e.code==='rate_limited')) return false; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 20000);
+  return true;
+}
+function shareMenu(anchor, n){
+  openPop(anchor, `<h4>«<span translate="no">${esc(n.name)}</span>» teilen</h4><div class="prow" style="flex-direction:column;align-items:stretch"><button class="btn primary" id="xPdf">Als PDF</button><button class="btn" id="xJson">Als JSON-Datei (wieder importierbar)</button></div>`, p => {
+    p.querySelector('#xPdf').onclick = () => { closePop(); exportPdf(n); };
+    p.querySelector('#xJson').onclick = () => { closePop(); exportJson([n], [], n.name); };
+  });
+}
+async function exportJson(books, folderList, name){
+  flushAll();
+  const pages = [], used = new Set();
+  for(const n of books){ for(const p of await DB.byNb(n.id)){ pages.push(p); if(p.bg) used.add(p.bg); } if(n.thumb) used.add(n.thumb); }
+  const assets = [];
+  for(const id of used){ const a = await DB.get('assets', id); if(a) assets.push({id:a.id, w:a.w, h:a.h, data:await blobToDataUrl(a.blob)}); }
+  const data = {app:'notizblock', version:3, exported:Date.now(), notebooks:books, pages, folders:folderList, templates:[], assets};
+  await deliverFile(new Blob([JSON.stringify(data)], {type:'application/json'}), safeName(name) + '.json');
+}
+async function exportPdf(n){
+  flushAll(); if(nb && nb.id===n.id) await DB.put('notebooks', nb);
+  const map = new Map((await DB.byNb(n.id)).map(p=>[p.id,p])), list = n.pageOrder.map(id=>map.get(id)).filter(Boolean);
+  if(!list.length){ toast('Dieses Notizbuch ist leer.'); return; }
+  const b = busy('PDF wird erstellt …'), out = [];
+  try {
+    for(let i=0;i<list.length;i++){
+      const p = list[i]; b.set(`Seite ${i+1} von ${list.length} wird exportiert …`, i/list.length);
+      const H0 = p.h || PAGE_H, W = 1400, H = Math.round(W*H0/PAGE_W);
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const ctx = c.getContext('2d'); const k = W/PAGE_W; ctx.setTransform(k,0,0,k,0,0);
+      drawTemplate(ctx, p.template, p.paper, H0);
+      if(p.bg){ await loadBmp(p.bg); const bm = bmpCache.get(p.bg); if(bm) ctx.drawImage(bm, 0, 0, PAGE_W, H0); }
+      for(const s of p.strokes) drawStroke(ctx, s);
+      const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .9));
+      out.push({w:595.28, h:595.28*H0/PAGE_W, pw:W, ph:H, jpg:new Uint8Array(await blob.arrayBuffer())});
+      c.width = c.height = 0;
+    }
+  } finally { b.close(); }
+  await deliverFile(new Blob([buildPdf(out)], {type:'application/pdf'}), safeName(n.name) + '.pdf');
+}
+function buildPdf(pages){
+  const enc = new TextEncoder(), chunks = [], offs = []; let len = 0;
+  const push = x => { const b = typeof x==='string' ? enc.encode(x) : x; chunks.push(b); len += b.length; };
+  const obj = (num, parts) => { offs[num] = len; push(`${num} 0 obj\n`); parts.forEach(push); push('\nendobj\n'); };
+  push('%PDF-1.4\n'); push(new Uint8Array([37,226,227,207,211,10]));
+  obj(1, ['<< /Type /Catalog /Pages 2 0 R >>']);
+  obj(2, [`<< /Type /Pages /Kids [${pages.map((_,i)=>`${3+i*3} 0 R`).join(' ')}] /Count ${pages.length} >>`]);
+  pages.forEach((p, i) => {
+    const po = 3+i*3, w = p.w.toFixed(2), h = p.h.toFixed(2), cs = `q ${w} 0 0 ${h} 0 0 cm /Im0 Do Q`;
+    obj(po, [`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${w} ${h}] /Resources << /XObject << /Im0 ${po+2} 0 R >> >> /Contents ${po+1} 0 R >>`]);
+    obj(po+1, [`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`]);
+    obj(po+2, [`<< /Type /XObject /Subtype /Image /Width ${p.pw} /Height ${p.ph} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpg.length} >>\nstream\n`, p.jpg, '\nendstream']);
+  });
+  const total = 3 + pages.length*3, xref = len;
+  let x = `xref\n0 ${total}\n0000000000 65535 f \n`;
+  for(let k=1;k<total;k++) x += String(offs[k]).padStart(10,'0') + ' 00000 n \n';
+  push(x); push(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  const outArr = new Uint8Array(len); let o = 0; for(const c of chunks){ outArr.set(c, o); o += c.length; }
+  return outArr;
+}
+
 /* Sichern / Wiederherstellen (inkl. Ordner und PDF-Seiten) */
 const blobToDataUrl = b => new Promise((res,rej)=>{ const r = new FileReader(); r.onload = ()=>res(r.result); r.onerror = rej; r.readAsDataURL(b); });
 function dataUrlToBlob(u){ const [h,d] = u.split(','), bin = atob(d), a = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i); return new Blob([a], {type:(h.match(/data:([^;]+)/)||[])[1]||'image/jpeg'}); }
@@ -1284,18 +1381,9 @@ $('bExport').onclick = async () => {
   for(const a of await DB.all('assets')) assets.push({id:a.id, w:a.w, h:a.h, data:await blobToDataUrl(a.blob)});
   const data = {app:'notizblock', version:3, exported:Date.now(), notebooks:await DB.all('notebooks'), pages:await DB.all('pages'), folders:await DB.all('folders'), templates:await DB.all('templates'), assets};
   const json = JSON.stringify(data);
-  const filename = 'notizblock-sicherung-' + new Date().toLocaleDateString('de-CH').replace(/\./g,'-') + '.json';
-  try {
-    if(!HAS_CLAUDE && navigator.canShare){   // Android: Teilen-Menü, z. B. direkt in die OneDrive-App
-      const file = new File([json], filename, {type:'application/json'});
-      if(navigator.canShare({files:[file]})){ try { await navigator.share({files:[file], title:filename}); toast('Sicherung gespeichert'); return; } catch(e){ if(e && e.name==='AbortError') return; } }
-    }
-    const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null;
-    if(dl){ await dl.save({filename, data:json}); toast('Sicherung gespeichert'); return; }
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([json],{type:'application/json'}));
-    a.download = filename; document.body.append(a); a.click(); a.remove();
-  } catch(e){ toast('Sicherung wurde nicht gespeichert.'); }
+  const filename = 'digital-notepad-sicherung-' + new Date().toLocaleDateString('de-CH').replace(/\./g,'-') + '.json';
+  try { await deliverFile(new Blob([json], {type:'application/json'}), filename); }
+  catch(e){ toast('Sicherung wurde nicht gespeichert.'); }
 };
 $('bImport').onclick = () => $('fImport').click();
 $('fImport').onchange = async e => {
@@ -1309,6 +1397,8 @@ $('fImport').onchange = async e => {
     for(const p of data.pages) await DB.put('pages', p);
     for(const n of data.notebooks) await putMeta('notebooks', n);
     await migrateTemplates();
+    const fids = new Set((await DB.all('folders')).map(x=>x.id));
+    for(const n of data.notebooks) if(n.folderId && !fids.has(n.folderId)){ n.folderId = null; await putMeta('notebooks', n); }
     toast(`${data.notebooks.length} Notizbuch/-bücher wiederhergestellt`); showLibrary();
   } catch(err){ toast('Diese Datei ist keine gültige Sicherung.'); }
 };
@@ -2196,6 +2286,7 @@ applyMode(document.documentElement.dataset.mode==='dark' ? 'dark' : 'light');
   updateToolbar();
   await syncInit();
   await DB.open(dbName());
+  try { if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch(e){}
   if(!DB.ok) toast('Lokaler Speicher nicht verfügbar: Notizen gehen beim Schliessen verloren.', 5000);
   await migrateTemplates();
   await maybeAdoptLocal();

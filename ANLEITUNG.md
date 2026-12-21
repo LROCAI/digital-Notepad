@@ -1,4 +1,4 @@
-# Notizblock auf Android installieren (ohne Microsoft-Registrierung)
+# Digital Notepad auf Android installieren (ohne Microsoft-Registrierung)
 
 Du brauchst nur ein kostenloses GitHub-Konto. Dort liegt die App, damit Chrome sie installieren kann. Eine Azure- oder Microsoft-Registrierung ist nicht nötig.
 
@@ -18,7 +18,7 @@ Du brauchst nur ein kostenloses GitHub-Konto. Dort liegt die App, damit Chrome s
 ## 2. Auf dem Android-Gerät installieren
 1. Die Adresse in **Chrome** öffnen.
 2. Im Menü **⋮** auf **App installieren** tippen. Je nach Version heisst es auch «Zum Startbildschirm hinzufügen».
-3. Fertig: Der Notizblock erscheint mit eigenem Icon im Startbildschirm und in der App-Übersicht. Er öffnet sich im Vollbild und funktioniert auch offline.
+3. Fertig: Digital Notepad erscheint mit eigenem Icon im Startbildschirm und in der App-Übersicht. Die App öffnet sich im Vollbild und funktioniert auch offline.
 
 ## Sichern in OneDrive
 - In der Bibliothek auf **Sichern** tippen. Es öffnet sich das Android-Teilen-Menü. Dort **OneDrive** wählen und den Zielordner bestätigen.

@@ -1,6 +1,6 @@
 {
-  "name": "Notizblock",
-  "short_name": "Notizblock",
+  "name": "Digital Notepad",
+  "short_name": "Digital Notepad",
   "description": "Handschriftliche Notizen mit OneDrive-Sync",
   "start_url": "./",
   "scope": "./",

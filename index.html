@@ -353,6 +353,8 @@ dialog.m p{margin:0;color:var(--muted)}
 .tdel{width:44px;height:44px;display:grid;place-items:center;flex:none;border-radius:12px;color:var(--muted)}.tdel:hover{background:var(--hover);color:var(--late)}
 .trow .tdel{margin-left:-8px}
 .tcard{grid-template-columns:36px minmax(0,1fr) 36px}.tcard .inkb{grid-column:2/4}.tcard .tdel{width:36px;height:36px}
+.tnote{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line;overflow-wrap:anywhere;font-size:14px;line-height:1.4;margin-top:4px;color:var(--ink)}
+#tdN{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);color:var(--ink);resize:vertical}
 .tempty{padding:6px 20px 24px;color:var(--muted);margin:0}
 @media(max-width:980px){.today{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:980px){.today>div{display:contents}.today .hero{order:1}.today .panel{order:2}.today h2{margin-top:0!important}.today>div>h2{order:3}.today .recents{order:4;margin-top:-12px}}
@@ -490,6 +492,7 @@ const D = {
 'Noch keine Notizbücher. Starte mit deinem ersten Gespräch.':['No notebooks yet. Start with your first conversation.','Pas encore de carnets. Commence par ton premier entretien.','Ancora nessun quaderno. Inizia con il tuo primo colloquio.'],
 'Zur Notiz':['Go to note','Aller à la note','Vai alla nota'],
 'Werkzeuge':['Tools','Outils','Strumenti'],
+'Bemerkungen':['Remarks','Remarques','Osservazioni'],
 'Notizbücher':['Notebooks','Carnets','Quaderni'],
 'Meine Notizbücher':['My notebooks','Mes carnets','I miei quaderni'],
 'Zuletzt bearbeitet':['Recently edited','Modifiés récemment','Modificati di recente'],
@@ -1241,7 +1244,7 @@ const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u03
 async function buildIndex(){
   const map = new Map();
   for(const p of await DB.all('pages')){
-    const t = [...(p.strokes||[]).filter(s=>s.tool==='text').map(s=>s.text), ...liveTasks(p).map(x=>x.text||''), p.pdfText||''].join('\n').trim();
+    const t = [...(p.strokes||[]).filter(s=>s.tool==='text').map(s=>s.text), ...liveTasks(p).map(x=>[x.text,x.note].filter(Boolean).join(' ')), p.pdfText||''].join('\n').trim();
     if(!t) continue;
     if(!map.has(p.notebookId)) map.set(p.notebookId, []);
     map.get(p.notebookId).push({pageId:p.id, text:t, n:norm(t)});
@@ -2027,19 +2030,20 @@ function taskDialog(t, isNew){
     const d = modal(`<form method="dialog"><h3>${isNew ? 'Neue Aufgabe' : 'Aufgabe bearbeiten'}</h3><div class="tprev"></div>
       <label>Bis wann?</label><div class="prow" id="tdQ"></div><input type="date" id="tdD" aria-label="Datum wählen" style="margin-top:8px;width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);color:var(--ink)">
       <label>Stichwort für die Suche (freiwillig)</label><input type="text" id="tdX" maxlength="120" autocomplete="off">
+      <label>Bemerkungen</label><textarea id="tdN" rows="3" maxlength="2000"></textarea>
       <div class="row"><button class="btn primary" value="ok">${isNew ? 'Aufgabe erstellen' : 'Speichern'}</button><button class="btn" value="cancel">Abbrechen</button>${isNew ? '' : '<button class="btn" value="del" style="margin-right:auto">Aufgabe löschen</button>'}</div></form>`);
     d.querySelector('.tprev').append(inkCanvas(t, 320, 90));
-    const inp = d.querySelector('#tdD'); d.querySelector('#tdX').value = t.text||'';
+    const inp = d.querySelector('#tdD'); d.querySelector('#tdX').value = t.text||''; d.querySelector('#tdN').value = t.note||'';
     const draw = () => { inp.value = due; d.querySelector('#tdQ').innerHTML = quick.map(([n,v]) => `<button type="button" class="btn${v===due?' primary':''}" data-v="${v}">${n}</button>`).join(''); };
     d.querySelector('#tdQ').onclick = e => { const b = e.target.closest('[data-v]'); if(b){ due = b.dataset.v; draw(); } };
     inp.onchange = () => { due = inp.value; draw(); };
     draw();
-    d.addEventListener('close', () => res(d.returnValue==='ok' ? {due:due||null, text:d.querySelector('#tdX').value.trim()} : d.returnValue==='del' ? 'del' : null));
+    d.addEventListener('close', () => res(d.returnValue==='ok' ? {due:due||null, text:d.querySelector('#tdX').value.trim(), note:d.querySelector('#tdN').value.trim()} : d.returnValue==='del' ? 'del' : null));
   });
 }
 async function removeTask(pageId, t){
   if(!(await askConfirm('Aufgabe löschen?', 'Die Aufgabe verschwindet aus der Liste. Deine handschriftliche Notiz bleibt erhalten.'))) return;
-  await patchTask(pageId, t.id, {del:true, ink:[], ids:[], text:''}); toast('Aufgabe gelöscht, deine Notiz bleibt');
+  await patchTask(pageId, t.id, {del:true, ink:[], ids:[], text:'', note:''}); toast('Aufgabe gelöscht, deine Notiz bleibt');
 }
 async function editTask(pageId, t){
   const v = await taskDialog(t, false); if(!v) return;
@@ -2073,8 +2077,8 @@ function renderPanel(){
   $('bTasks').hidden = !!nb && nb.kind==='template'; box.hidden = !settings.taskPanel || !nb || readOnly || nb.kind==='template'; if(box.hidden) return;
   all.sort((a,b) => !!a.t.done-!!b.t.done || byDue(a,b));
   box.innerHTML = '<h3>Aus diesem Notizbuch</h3>' + (all.length ? '' : '<p>Umkreise eine Zeile mit dem Lasso und tippe auf «Als Aufgabe». Sie erscheint dann hier.</p>')
-    + all.map(x => `<div class="tcard${x.t.done?' isdone':''}" data-t="${esc(x.t.id)}" data-p="${esc(x.pageId)}">${tickHtml(x.t)}<button class="inkb" data-go aria-label="Zur Notiz"></button>${dueHtml(x.t)}${delHtml}</div>`).join('');
-  box.querySelectorAll('.tcard').forEach((el,i) => el.querySelector('.inkb').append(inkCanvas(all[i].t, 200, 54)));
+    + all.map(x => `<div class="tcard${x.t.done?' isdone':''}" data-t="${esc(x.t.id)}" data-p="${esc(x.pageId)}">${tickHtml(x.t)}<button class="inkb" data-go aria-label="Zur Notiz">${noteHtml(x.t)}</button>${dueHtml(x.t)}${delHtml}</div>`).join('');
+  box.querySelectorAll('.tcard').forEach((el,i) => el.querySelector('.inkb').prepend(inkCanvas(all[i].t, 200, 54)));
 }
 $('bTasks').onclick = () => { settings.taskPanel = !settings.taskPanel; saveSettings(); renderPanel(); layout(); };
 $('tpanel').addEventListener('click', e => {
@@ -2082,14 +2086,15 @@ $('tpanel').addEventListener('click', e => {
   const pg = pages.find(p => p.id===c.dataset.p), t = pg && liveTasks(pg).find(x => x.id===c.dataset.t); if(!t) return;
   if(e.target.closest('[data-tk]')) patchTask(pg.id, t.id, {done:t.done ? 0 : Date.now()});
   else if(e.target.closest('[data-del]')) removeTask(pg.id, t);
-  else if(e.target.closest('[data-due]')) editTask(pg.id, t);
+  else if(e.target.closest('[data-due],.tnote')) editTask(pg.id, t);
   else if(e.target.closest('[data-go]')){ const s = pg.strokes.find(x => t.ids.includes(x.id)), y = s ? s.pts[1]/PAGE_W*pg.el.offsetWidth : 0; scroller.scrollTo({top:Math.max(0, pg.el.offsetTop + y - 160), behavior:'smooth'}); }
 });
 /* Handballen: Werkzeugleiste reagiert nicht auf Berührung, solange der Stift schreibt */
 document.querySelector('.tools').addEventListener('click', e => { if(e.pointerType==='touch' && performance.now()-lastPen < 900){ e.stopPropagation(); e.preventDefault(); } }, true);
 
 /* Aufgabenliste und Startseite */
-const rowHtml = (x, del) => `<div class="trow${x.t.done?' isdone':''}" data-t="${esc(x.t.id)}">${tickHtml(x.t)}<button class="inkb" data-go><small><span translate="no">${esc(x.name)}</span> · <span>Seite ${x.no}</span></small></button>${dueHtml(x.t)}${del===true ? delHtml : ''}</div>`;
+const noteHtml = t => t.note ? `<span class="tnote" translate="no">${esc(t.note)}</span>` : '';
+const rowHtml = (x, del) => `<div class="trow${x.t.done?' isdone':''}" data-t="${esc(x.t.id)}">${tickHtml(x.t)}<button class="inkb" data-go><small><span translate="no">${esc(x.name)}</span> · <span>Seite ${x.no}</span></small>${noteHtml(x.t)}</button>${dueHtml(x.t)}${del===true ? delHtml : ''}</div>`;
 function fillInk(root, h){
   root.querySelectorAll('.trow').forEach(el => { const x = taskList.find(y => y.t.id===el.dataset.t), b = el.querySelector('.inkb'); b.prepend(inkCanvas(x.t, Math.max(120, Math.min(420, b.clientWidth)), h)); });
 }
@@ -2102,7 +2107,7 @@ function onTaskClick(e){
   const x = taskList.find(y => y.t.id===r.dataset.t); if(!x) return true;
   if(e.target.closest('[data-tk]')) patchTask(x.pageId, x.t.id, {done:x.t.done ? 0 : Date.now()});
   else if(e.target.closest('[data-del]')) removeTask(x.pageId, x.t);
-  else if(e.target.closest('[data-due]')) editTask(x.pageId, x.t);
+  else if(e.target.closest('[data-due],.tnote')) editTask(x.pageId, x.t);
   else if(e.target.closest('[data-go]')) openNotebook(x.nbId, x.pageId);
   return true;
 }
@@ -2562,7 +2567,7 @@ const CFG = window.NOTIZBLOCK_CONFIG || {};
 const IS_PWA = !!window.NOTIZBLOCK_PWA;
 const SYNC_ON = !!(CFG.clientId && window.msal);
 const SCOPES = ['Files.ReadWrite', 'User.Read'];
-var APP_VERSION = '2027-02-e';
+var APP_VERSION = '2027-02-f';
 const ROOT = '/me/drive/root:/' + (CFG.folder || 'Apps/Notizblock');
 let msalApp = null, account = null, syncState = 'off', syncBusy = false, syncAgain = false, syncTimer = 0, lastSyncAt = 0, syncErr = '', metaCache = null;
 const hashId = s => { let h = 5381; for(const c of String(s)) h = ((h<<5)+h+c.charCodeAt(0))|0; return (h>>>0).toString(36); };

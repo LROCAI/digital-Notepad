@@ -1,5 +1,5 @@
 // Digital Notepad – Offline-Cache. Bei jeder neuen Version VERSION erhöhen.
-const VERSION = 'nb-2027-02-e';
+const VERSION = 'nb-2027-02-f';
 const SHELL = ['./', 'index.html', 'app-blau.webmanifest', 'vendor/msal-browser.min.js', 'vendor/pdf.min.js', 'vendor/pdf.worker.min.js', 'rl-blau-icon-192.png', 'rl-blau-icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, {cache:'reload'})))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== VERSION).map(x => caches.delete(x)))).then(() => self.clients.claim())); });

@@ -6,25 +6,25 @@
 <title>Digital Notepad</title>
 <meta name="claude:search" content="Digital Notepad: handschriftliche Notiz-App im Stil eines digitalen Notizblocks. Man legt Notizbücher an, importiert PDFs als wiederverwendbare Vorlagen (z. B. Checklisten) und schreibt mit Füller, Kugelschreiber, Bleistift, Filzstift oder Textmarker auf Seiten mit Vorlagen wie liniert, kariert, gepunktet, Cornell oder Wochenplaner. Mit Formerkennung, Handschrift-zu-Text, Lasso zum Markieren und Verschieben, Radierer, Rückgängig, Zoom und Handballen-Erkennung für Apple Pencil, Surface Pen und Android-Stifte. Ähnlich wie Noteshelf oder GoodNotes.">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=olive">
-<link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png?v=olive">
-<link rel="shortcut icon" href="favicon.ico?v=olive">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=olive">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=tinte">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png?v=tinte">
+<link rel="shortcut icon" href="favicon.ico?v=tinte">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=tinte">
 <script>window.NOTIZBLOCK_PWA = true; window.NOTIZBLOCK_PDFJS = 'vendor/';</script>
 <script src="config.js"></script>
 <script src="vendor/msal-browser.min.js"></script>
-<meta name="theme-color" content="#f5f5f0">
+<meta name="theme-color" content="#f4f7fb">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Digital Notepad">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>try{var m=localStorage.getItem('nb-mode')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.mode=m;}catch(e){}</script>
 <style>
-:root{color-scheme:light;--bg:#f5f5f0;--canvas:#e8e9e1;--surface:#ffffff;--surface2:#f7f7f2;--side:#fafaf6;--ink:#16181d;--muted:#6b6f7b;--line:#e2e3d9;--accent:#5f7a1f;--soft:#edf1e0;--hover:rgba(20,20,40,.05);--primary:#3b4a15;--on-primary:#fff;--bar:rgba(255,255,255,.8);--warn:#fff6e8;--warn-line:#f3d9ad;--shadow:0 1px 2px rgba(16,18,27,.05),0 8px 24px rgba(16,18,27,.07)}
-:root[data-mode=dark]{color-scheme:dark;--bg:#121410;--canvas:#0c0d0a;--surface:#1b1e17;--surface2:#23271e;--side:#161813;--ink:#ecedf2;--muted:#9a9eab;--line:#2d3127;--accent:#a9c06a;--soft:rgba(169,192,106,.16);--hover:rgba(255,255,255,.06);--primary:#c3d68e;--on-primary:#161c08;--bar:rgba(27,29,36,.85);--warn:rgba(245,158,11,.12);--warn-line:rgba(245,158,11,.3);--shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35)}
+:root{color-scheme:light;--bg:#f4f7fb;--canvas:#dfe6f0;--surface:#ffffff;--surface2:#f1f5fb;--side:#12224a;--side-ink:#e3eafa;--side-muted:#b9c6e4;--side-line:rgba(185,198,228,.24);--mark:#bfdcff;--on-mark:#111a2e;--ink:#111a2e;--muted:#54607a;--line:#dfe5ef;--accent:#1d4ed0;--soft:#e8f0fc;--hover:rgba(18,34,74,.06);--primary:#1d3fae;--on-primary:#fff;--bar:rgba(255,255,255,.94);--warn:#fff6e8;--warn-line:#f3d9ad;--late:#b42318;--shadow:0 1px 2px rgba(18,34,74,.05),0 8px 24px rgba(18,34,74,.08)}
+:root[data-mode=dark]{color-scheme:dark;--bg:#101219;--canvas:#0a0c11;--surface:#1a1d27;--surface2:#222633;--side:#141720;--side-ink:#e6eaf5;--side-muted:#a3acc2;--side-line:#2b3040;--mark:#bfdcff;--on-mark:#111a2e;--ink:#eceff6;--muted:#a3acc2;--line:#2b3040;--accent:#9cc4ff;--soft:rgba(156,196,255,.16);--hover:rgba(255,255,255,.07);--primary:#bfdcff;--on-primary:#111a2e;--bar:rgba(26,29,39,.94);--warn:rgba(245,158,11,.12);--warn-line:rgba(245,158,11,.3);--late:#ff9b8f;--shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35)}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
 button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 [hidden]{display:none!important}
@@ -42,7 +42,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 #library{display:flex;height:100%}
 #side{width:264px;flex:none;background:var(--side);border-right:1px solid var(--line);overflow:auto;padding:18px 10px 16px;display:flex;flex-direction:column;gap:2px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;padding:4px 10px 18px;letter-spacing:-.02em}
-.logo{width:34px;height:34px;border-radius:10px;overflow:hidden;display:block;box-shadow:0 4px 12px rgba(78,92,38,.35)}
+.logo{width:34px;height:34px;border-radius:10px;overflow:hidden;display:block;box-shadow:0 4px 12px rgba(10,20,50,.35)}
 .logo img{width:100%;height:100%;display:block}
 .logo svg{width:18px;height:18px;color:#fff}
 .acct{margin-top:auto;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface);display:flex;flex-direction:column;gap:8px}
@@ -104,7 +104,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .cover.doc::before{left:auto;right:0;top:0;bottom:auto;width:22px;height:22px;background:linear-gradient(225deg,transparent 50%,#d9dbe3 50%);z-index:2}
 .cover.doc::after{display:none}
 .cover.doc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
-.badge.note{background:#556b2f;left:8px;right:auto;top:auto;bottom:8px}
+.badge.note{background:#1d3fae;left:8px;right:auto;top:auto;bottom:8px}
 .cover.pdf::before{display:none}
 .cover.pdf img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
 .badge{position:absolute;top:8px;right:8px;z-index:2;color:#fff;font:700 11px/1 system-ui;padding:5px 7px;border-radius:5px}
@@ -149,7 +149,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 </style>
 <section id="library">
   <aside id="side">
-    <div class="brand"><span class="logo"><img alt="" src="data:image/png;base64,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"></span>Digital Notepad</div>
+    <div class="brand"><span class="logo"><img alt="" src="data:image/png;base64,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"></span>Digital Notepad</div>
+    <button class="snav" data-view="today"></button>
+    <button class="snav" data-view="tasks"></button>
     <button class="snav" data-view="recent"></button>
     <button class="snav" data-view="root"></button>
     <div id="tree"></div>
@@ -167,6 +169,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
       <button class="ib" id="bSide" aria-label="Ordner anzeigen" title="Ordner"></button>
       <nav id="crumbs" aria-label="Pfad"></nav>
       <input id="q" type="search" placeholder="Titel und Inhalte durchsuchen …" autocomplete="off" aria-label="Suchen">
+      <button class="btn primary" id="bTalk">+ Neues Gespräch</button>
     </div>
     <div class="ltools">
       <select id="sort" aria-label="Sortierung"><option value="updated">Zuletzt geändert</option><option value="name">Name A–Z</option><option value="created">Erstellt</option></select>
@@ -180,7 +183,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
     </div>
     <p class="secp" id="vhint"></p>
     <div id="content"></div>
-    <p class="hint">Ordner wie im Explorer: Notizbücher und Ordner per Drag &amp; Drop (Maus) oder über «⋯ › Verschieben» einsortieren. PDF-Vorlagen bleiben als Original geschützt; erstelle eine Kopie, um eine eigene Version zu bearbeiten, oder eine Notiz pro Gespräch. Über «⋯ › Teilen / Exportieren» speicherst du Notizbücher und Notizen als PDF oder JSON in deiner Cloud.</p><p class="hint" style="margin-top:8px">Funktioniert mit Apple Pencil (iPad, Safari), Microsoft Surface Pen und Lenovo Pen (Windows, Edge/Chrome) sowie Android-Stiften (Chrome).</p>
+    <p class="hint libhint">Ordner wie im Explorer: Notizbücher und Ordner per Drag &amp; Drop (Maus) oder über «⋯ › Verschieben» einsortieren. PDF-Vorlagen bleiben als Original geschützt; erstelle eine Kopie, um eine eigene Version zu bearbeiten, oder eine Notiz pro Gespräch. Über «⋯ › Teilen / Exportieren» speicherst du Notizbücher und Notizen als PDF oder JSON in deiner Cloud.</p><p class="hint libhint" style="margin-top:8px">Funktioniert mit Apple Pencil (iPad, Safari), Microsoft Surface Pen und Lenovo Pen (Windows, Edge/Chrome) sowie Android-Stiften (Chrome).</p>
     <footer class="foot">© Rocco Lauria 2027</footer>
   </div>
   <input type="file" id="fImport" accept="application/json,.json,text/plain,.txt,application/pdf,.pdf" hidden>
@@ -209,12 +212,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 #roBanner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 14px;margin:8px 10px 0;border-radius:14px;background:var(--warn);border:1px solid var(--warn-line);font-size:14px;flex:none}
 #roBanner span{flex:1 1 220px}
 #roBanner .btn{min-height:38px;padding:6px 12px}
-.ro #bPenGrp,.ro [data-tool],.ro #bShapes,.ro #bColor,.ro #sizes,.ro #bUndo,.ro #bRedo,.ro #bPage,.ro .pind button,.ro #bFinger{opacity:.3;pointer-events:none}
+.ro .tools{display:none}.ro #bTasks,.ro #bPenGrp,.ro [data-tool],.ro #bShapes,.ro #bColor,.ro #sizes,.ro #bUndo,.ro #bRedo,.ro #bPage,.ro .pind button,.ro #bFinger{opacity:.3;pointer-events:none}
 #scroller{flex:1;overflow:auto;position:relative;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #pages{display:flex;flex-direction:column;align-items:center;gap:22px;padding:22px 16px 110px;width:max-content;min-width:100%}
 .page{position:relative;flex:none;background:#fff;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.12),0 10px 30px rgba(0,0,0,.12)}
 .page canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
-.selbox{position:absolute;border:1.5px dashed var(--accent);border-radius:6px;background:rgba(95,122,31,.07);pointer-events:none}
+.selbox{position:absolute;border:1.5px dashed var(--accent);border-radius:6px;background:rgba(29,78,208,.08);pointer-events:none}
 .selbar{position:absolute;left:50%;bottom:100%;transform:translate(-50%,-8px);display:flex;gap:2px;background:#1c1e26;border-radius:12px;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.25);pointer-events:auto;white-space:nowrap;z-index:3}
 .selbox.below .selbar{bottom:auto;top:100%;transform:translate(-50%,8px)}
 .selbar button{color:#fff;font-size:13px;font-weight:600;padding:8px 12px;border-radius:8px;min-height:38px}
@@ -257,24 +260,112 @@ dialog.m input[type=text]{width:100%;font:inherit;font-size:16px;padding:11px 12
 dialog.m .row{display:flex;flex-direction:row-reverse;gap:8px;margin-top:20px}
 dialog.m p{margin:0;color:var(--muted)}
 </style>
+<style>
+/* Look «Tinte» */
+#side{color:var(--side-ink);border-right:0;padding:20px 12px 16px}
+.btn{border-radius:14px}
+.snav,.tl{border-radius:13px;min-height:44px;padding:9px 12px}
+.snav svg,.tl svg,.modebtn svg{color:inherit}
+.snav:hover,.tl:hover,.tc:hover{background:rgba(255,255,255,.08)}
+.snav.on,.tl.on{background:var(--mark);color:var(--on-mark);font-weight:700}
+.snav.on svg,.tl.on svg{color:var(--on-mark)}
+.snav .cnt{margin-left:auto;font-size:13px;font-weight:700}
+.stitle,.tc,.sfoot,.langrow,.appver{color:var(--side-muted)}
+.appver{opacity:1}
+.acct{background:rgba(255,255,255,.07);border-color:var(--side-line)}
+.acct .astate,.aname small{color:var(--side-muted)}
+.acct .btn{color:var(--ink)}.acct .btn.primary{background:var(--mark);border-color:var(--mark);color:var(--on-mark)}
+.modebtn,.langseg{background:transparent;border-color:var(--side-line)}
+.modebtn:hover{background:rgba(255,255,255,.08)}
+.langseg button{color:var(--side-muted)}.langseg button.on{background:var(--mark);color:var(--on-mark)}
+#side .drop{background:rgba(191,220,255,.2)!important;outline-color:var(--mark)}
+#crumbs{font-size:28px;letter-spacing:-.025em}
+#q{border-radius:14px}
+#bTalk{white-space:nowrap}
+/* Editor: Kopfzeile oben, Stifte unten */
+.bar{border-radius:18px;margin:10px 10px 8px;backdrop-filter:none;-webkit-backdrop-filter:none}
+.ib.on{background:var(--mark);color:var(--on-mark)}
+.szb.on{background:var(--mark);color:var(--on-mark)}
+.tools{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);max-width:calc(100% - 16px);display:flex;align-items:center;gap:2px;padding:6px 8px;border-radius:20px;background:var(--bar);border:1px solid var(--line);box-shadow:0 12px 36px rgba(18,34,74,.24);overflow-x:auto;scrollbar-width:none;z-index:5;-webkit-user-select:none;user-select:none}
+.tools::-webkit-scrollbar{display:none}
+.bar .pind{position:static;transform:none;background:var(--surface2);color:var(--ink);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:12px;padding:0;font-weight:600;flex:none}
+.bar .pind button{color:inherit;width:44px;height:44px}
+.bar .pind button:hover{background:var(--hover)}
+.selbar{background:#12224a}
+.selbar .pri{background:#bfdcff;color:#111a2e}
+.selbar .pri:hover{background:#d5e8ff}
+.tools .sep:has(+ #bColor[style*=none]){display:none}
+#ework{flex:1;display:flex;min-height:0;position:relative}
+#estage{flex:1;position:relative;display:flex}
+#bTasks{width:auto;min-width:44px;padding:0 10px;display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px}
+#tpanel{width:300px;flex:none;background:var(--surface);border-left:1px solid var(--line);padding:20px 18px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+#tpanel h3{margin:0;font-size:20px;letter-spacing:-.02em}
+#tpanel p{margin:0;color:var(--muted);font-size:14px}
+.tcard{border-radius:16px;background:var(--soft);padding:10px 12px;display:grid;grid-template-columns:36px minmax(0,1fr);gap:4px 8px;align-items:center}
+.tcard .due{grid-column:2;justify-self:start}
+@media(max-width:900px){#tpanel{position:absolute;right:0;top:0;bottom:0;z-index:7;width:min(320px,88vw);box-shadow:-16px 0 40px rgba(18,34,74,.25)}}
+@media(max-width:700px){.ecopy{left:0;right:0;bottom:3px;text-align:center;font-size:10px}}
+/* Aufgaben */
+.tk{width:44px;height:44px;margin:-4px;display:grid;place-items:center;flex:none}
+.tk i{width:24px;height:24px;border-radius:8px;border:2px solid var(--accent);display:grid;place-items:center;color:var(--on-primary)}
+.tk svg{width:16px;height:16px;display:none}
+.tk[aria-pressed=true] i{background:var(--primary);border-color:var(--primary)}.tk[aria-pressed=true] svg{display:block}
+.inkb{display:block;text-align:left;max-width:100%;overflow:hidden}
+.inkb canvas{display:block;max-width:100%}
+.inkb small{display:block;color:var(--muted);font-size:13px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:root[data-mode=dark] .inkb canvas,:root[data-mode=dark] .tprev canvas{filter:invert(1) hue-rotate(180deg)}
+.due{font-size:14px;font-weight:600;color:var(--muted);padding:0 8px;min-height:44px;border-radius:10px;white-space:nowrap}
+.tcard .due{min-height:36px;padding:0 6px;margin-left:-6px}
+.due:hover{background:var(--hover)}.due.late{color:var(--late)}
+.trow{display:flex;align-items:center;gap:14px;padding:8px 10px 8px 18px;min-height:64px;border-top:1px solid var(--line)}
+.trow .inkb{flex:1}
+.isdone .inkb{opacity:.5}
+.tgrp{display:grid;grid-template-columns:150px minmax(0,1fr);border-top:1px solid var(--line)}
+.tgrp:first-child,.tgrp .trow:first-child{border-top:0}
+.tgrp h3{margin:0;padding:22px 0 12px 20px;font-size:16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:24px;overflow:hidden}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 18px}
+.chip{min-height:44px;padding:0 16px;border-radius:22px;font-weight:600;font-size:14px;background:var(--soft);max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip.on{background:var(--primary);color:var(--on-primary)}
+@media(max-width:600px){.tgrp{display:block}.tgrp h3{padding:16px 18px 4px}.trow{padding-left:14px}}
+.tprev{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:4px}
+.tprev canvas{display:block;max-width:100%}
+/* Heute */
+.today{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;margin-top:20px;align-items:start}
+.hero{position:relative;display:block;width:100%;height:clamp(250px,42vh,400px);border-radius:26px;background:var(--mark);color:var(--on-mark);overflow:hidden;text-align:left}
+.hero .ht{position:absolute;left:24px;top:22px;width:34%;font-weight:800;font-size:26px;line-height:1.1;letter-spacing:-.02em;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.hero .hs{position:absolute;left:24px;bottom:82px;width:34%;font-size:14px}
+.hero .hb{position:absolute;z-index:1;left:24px;bottom:22px;display:flex;align-items:center;gap:8px;min-height:46px;padding:0 16px;border-radius:14px;background:#1d3fae;color:#fff;font-weight:700}
+.hero .hb svg{width:18px;height:18px}
+.hero canvas{position:absolute;left:50%;top:30px;width:50%;background:#fff;border-radius:6px;box-shadow:0 18px 40px rgba(18,34,74,.28);transform:rotate(3deg);transform-origin:0 0}
+.today h2{font-size:18px;margin:0}
+.th{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 10px 12px 20px}
+.lnk{color:var(--accent);font-weight:600;min-height:44px;padding:0 10px;font-size:15px}
+.recents{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:12px}
+.rc{text-align:left;font-size:13px;color:var(--muted)}
+.rc b{display:block;height:104px;border-radius:16px;padding:14px;color:#fff;font-size:16px;line-height:1.2;margin-bottom:7px;overflow:hidden;overflow-wrap:anywhere}
+.rc b.lt{background:var(--surface)!important;color:var(--ink);border:1px solid var(--line)}
+.lnk{white-space:nowrap}
+.pop{overflow:auto}
+.ltools{margin-bottom:18px}
+@media(max-width:820px){#library:not(.drawer) #side{box-shadow:none}#library #q{flex:1 1 160px;width:auto;min-width:0}#crumbs,#crumbs button{font-size:23px;text-align:left}}
+@media(max-width:700px){#bBack,#bTitle{order:-3}#syncDot{order:-2}#bTasks{order:-1}}
+.tempty{padding:6px 20px 24px;color:var(--muted);margin:0}
+@media(max-width:980px){.today{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:980px){.today>div{display:contents}.today .hero{order:1}.today .panel{order:2}.today h2{margin-top:0!important}.today>div>h2{order:3}.today .recents{order:4;margin-top:-12px}}
+@media(max-width:480px){.hero{height:250px}.hero canvas{top:22px}.hero .ht{font-size:21px;left:18px;width:38%}.hero .hs{left:18px;bottom:76px}.hero .hb{left:18px;bottom:18px}#crumbs{font-size:24px}#bTalk{flex:1 1 auto}}
+</style>
 <section id="editor" hidden>
   <div class="bar">
     <button class="ib" id="bBack" title="Zurück zur Bibliothek" aria-label="Zurück"></button>
     <button class="ttl" id="bTitle" title="Umbenennen" translate="no"></button>
     <button class="sdot" id="syncDot" hidden aria-label="Sync-Status"></button>
     <span class="gap"></span>
-    <button class="ib" id="bPenGrp" title="Stifte: Füller, Kugelschreiber, Bleistift, Filzstift (nochmals tippen für Auswahl)" aria-label="Stift"></button>
-    <button class="ib" data-tool="highlighter" title="Textmarker (H)" aria-label="Textmarker"></button>
-    <button class="ib" data-tool="eraser" title="Radierer (E)" aria-label="Radierer"></button>
-    <button class="ib" data-tool="lasso" title="Lasso: markieren, verschieben, in Text umwandeln (L)" aria-label="Lasso"></button>
-    <button class="ib" id="bShapes" title="Formen automatisch erkennen (Kreis, Rechteck, Dreieck, Linie)" aria-label="Formen erkennen"></button>
-    <span class="sep"></span>
-    <button class="ib" id="bColor" title="Farbe und Stärke" aria-label="Farbe"><span class="cdot" id="cdot"></span></button>
-    <span id="sizes" style="display:flex"></span>
-    <span class="sep"></span>
     <button class="ib" id="bUndo" title="Rückgängig (Strg+Z)" aria-label="Rückgängig"></button>
     <button class="ib" id="bRedo" title="Wiederholen (Strg+Y)" aria-label="Wiederholen"></button>
     <span class="sep"></span>
+    <div class="pind"><button id="bPrev" title="Vorherige Seite" aria-label="Vorherige Seite"></button><span id="pLabel">Seite 1 / 1</span><button id="bNext" title="Nächste Seite" aria-label="Nächste Seite"></button><button id="bAddPage" title="Neue Seite nach dieser" aria-label="Neue Seite"></button></div>
+    <button class="ib" id="bTasks" title="Aufgaben aus diesem Notizbuch" aria-label="Aufgaben"></button>
     <button class="ib" id="bPage" title="Seite: Vorlage, Papier, PDF einfügen, löschen" aria-label="Seite"></button>
     <button class="ib" id="bZoomOut" title="Verkleinern" aria-label="Verkleinern"></button>
     <button class="zl" id="bZoom" title="Auf Breite zurücksetzen">100%</button>
@@ -287,8 +378,19 @@ dialog.m p{margin:0;color:var(--muted)}
     <span class="gap"></span>
   </div>
   <div id="roBanner" hidden><span><b>Original-Vorlage</b> – schreibgeschützt, damit sie unverändert bleibt.</span><button class="btn primary" id="roFrom">Neue Notiz daraus</button><button class="btn" id="roCopy">Kopie bearbeiten</button></div>
-  <div id="scroller"><div id="pages"></div></div>
-  <div class="pind"><button id="bPrev" title="Vorherige Seite" aria-label="Vorherige Seite"></button><span id="pLabel">Seite 1 / 1</span><button id="bNext" title="Nächste Seite" aria-label="Nächste Seite"></button><button id="bAddPage" title="Neue Seite nach dieser" aria-label="Neue Seite"></button></div>
+  <div id="ework"><div id="estage"><div id="scroller"><div id="pages"></div></div>
+  <div class="tools" role="toolbar" aria-label="Werkzeuge">
+    <button class="ib" id="bPenGrp" title="Stifte: Füller, Kugelschreiber, Bleistift, Filzstift (nochmals tippen für Auswahl)" aria-label="Stift"></button>
+    <button class="ib" data-tool="highlighter" title="Textmarker (H)" aria-label="Textmarker"></button>
+    <button class="ib" data-tool="eraser" title="Radierer (E)" aria-label="Radierer"></button>
+    <button class="ib" data-tool="lasso" title="Lasso: markieren, verschieben, in Text umwandeln (L)" aria-label="Lasso"></button>
+    <button class="ib" id="bShapes" title="Formen automatisch erkennen (Kreis, Rechteck, Dreieck, Linie)" aria-label="Formen erkennen"></button>
+    <span class="sep"></span>
+    <button class="ib" id="bColor" title="Farbe und Stärke" aria-label="Farbe"><span class="cdot" id="cdot"></span></button>
+    <span id="sizes" style="display:flex"></span>
+    
+  </div></div>
+  <aside id="tpanel" hidden></aside></div>
   <div class="ecopy">© Rocco Lauria 2027</div>
   <div id="ecur" hidden></div>
 </section>
@@ -301,7 +403,7 @@ const TEMPLATES = [
   {id:'blank',name:'Blanko'},{id:'lined',name:'Liniert'},{id:'grid',name:'Kariert'},
   {id:'dots',name:'Gepunktet'},{id:'cornell',name:'Cornell'},{id:'week',name:'Woche'}];
 const PAPERS = [{c:'#ffffff',n:'Weiss'},{c:'#fbf6e8',n:'Creme'},{c:'#eef1f4',n:'Hellgrau'}];
-const COVERS = ['#4b5d23','#20242c','#2f6fe4','#0f766e','#b42318','#d9622b','#6d4bd8','#b8327a','#5b7f1a','#8a6a3b'];
+const COVERS = ['#1d3fae','#4b5d23','#20242c','#2f6fe4','#0f766e','#b42318','#d9622b','#6d4bd8','#b8327a','#5b7f1a','#8a6a3b'];
 const INKS = ['#111827','#1e3a8a','#2f6fe4','#d92d20','#16a34a','#7c3aed','#ea580c','#0891b2','#db2777','#a16207','#6b7280','#3f3f46'];
 const HLS = ['#fde047','#86efac','#93c5fd','#f9a8d4','#fdba74','#c4b5fd'];
 const PEN_TOOLS = ['pen','ballpoint','pencil','felt'];
@@ -347,6 +449,42 @@ let LANG = 'de';
 try { const l = localStorage.getItem('nb-lang'); if(['de','en','fr','it'].includes(l)) LANG = l; } catch(e){}
 // Deutsch → [Englisch, Französisch, Italienisch]
 const D = {
+'Heute':['Today','Aujourd’hui','Oggi'],
+'Morgen':['Tomorrow','Demain','Domani'],
+'Nächste Woche':['Next week','Semaine prochaine','Prossima settimana'],
+'Ohne Termin':['No date','Sans date','Senza data'],
+'Diese Woche':['This week','Cette semaine','Questa settimana'],
+'Später':['Later','Plus tard','Più avanti'],
+'Überfällig':['Overdue','En retard','In ritardo'],
+'Erledigt':['Done','Terminé','Fatto'],
+'Wieder öffnen':['Reopen','Rouvrir','Riapri'],
+'Alle':['All','Toutes','Tutte'],
+'Alle anzeigen':['Show all','Tout afficher','Mostra tutte'],
+'Aufgaben':['Tasks','Tâches','Attività'],
+'Als Aufgabe':['As task','En tâche','Come attività'],
+'Neue Aufgabe':['New task','Nouvelle tâche','Nuova attività'],
+'Aufgabe bearbeiten':['Edit task','Modifier la tâche','Modifica attività'],
+'Aufgabe erstellen':['Create task','Créer la tâche','Crea attività'],
+'Aufgabe erstellt':['Task created','Tâche créée','Attività creata'],
+'Aufgabe entfernen':['Remove task','Retirer la tâche','Rimuovi attività'],
+'Aufgabe entfernt, deine Notiz bleibt':['Task removed, your note stays','Tâche retirée, ta note reste','Attività rimossa, la tua nota resta'],
+'Bis wann?':['Due when?','Pour quand ?','Entro quando?'],
+'Datum wählen':['Choose date','Choisir une date','Scegli data'],
+'Stichwort für die Suche (freiwillig)':['Keyword for search (optional)','Mot-clé pour la recherche (facultatif)','Parola chiave per la ricerca (facoltativa)'],
+'Aufgaben aus diesem Notizbuch':['Tasks from this notebook','Tâches de ce carnet','Attività di questo quaderno'],
+'Aus diesem Notizbuch':['From this notebook','De ce carnet','Da questo quaderno'],
+'Umkreise eine Zeile mit dem Lasso und tippe auf «Als Aufgabe». Sie erscheint dann hier.':['Circle a line with the lasso and tap «As task». It will then appear here.','Entoure une ligne avec le lasso et touche «En tâche». Elle apparaîtra ici.','Cerchia una riga con il lazo e tocca «Come attività». Apparirà qui.'],
+'Noch keine Aufgaben. Öffne ein Notizbuch, umkreise eine Zeile mit dem Lasso und tippe auf «Als Aufgabe».':['No tasks yet. Open a notebook, circle a line with the lasso and tap «As task».','Pas encore de tâches. Ouvre un carnet, entoure une ligne avec le lasso et touche «En tâche».','Ancora nessuna attività. Apri un quaderno, cerchia una riga con il lazo e tocca «Come attività».'],
+'Nichts offen. Umkreise in einer Notiz eine Zeile mit dem Lasso und tippe auf «Als Aufgabe».':['Nothing open. Circle a line in a note with the lasso and tap «As task».','Rien en suspens. Entoure une ligne d’une note avec le lasso et touche «En tâche».','Niente in sospeso. Cerchia una riga di una nota con il lazo e tocca «Come attività».'],
+'Die Seite wurde inzwischen neu geladen. Bitte nochmals markieren.':['The page was reloaded in the meantime. Please select again.','La page a été rechargée entre-temps. Sélectionne à nouveau.','La pagina è stata ricaricata nel frattempo. Seleziona di nuovo.'],
+'Offen aus deinen Gesprächen':['Open from your conversations','En suspens de tes entretiens','In sospeso dai tuoi colloqui'],
+'Weiterschreiben':['Continue writing','Continuer à écrire','Continua a scrivere'],
+'+ Neues Gespräch':['+ New conversation','+ Nouvel entretien','+ Nuovo colloquio'],
+'Neues Gespräch':['New conversation','Nouvel entretien','Nuovo colloquio'],
+'Leeres Notizbuch':['Empty notebook','Carnet vide','Quaderno vuoto'],
+'Noch keine Notizbücher. Starte mit deinem ersten Gespräch.':['No notebooks yet. Start with your first conversation.','Pas encore de carnets. Commence par ton premier entretien.','Ancora nessun quaderno. Inizia con il tuo primo colloquio.'],
+'Zur Notiz':['Go to note','Aller à la note','Vai alla nota'],
+'Werkzeuge':['Tools','Outils','Strumenti'],
 'Notizbücher':['Notebooks','Carnets','Quaderni'],
 'Meine Notizbücher':['My notebooks','Mes carnets','I miei quaderni'],
 'Zuletzt bearbeitet':['Recently edited','Modifiés récemment','Modificati di recente'],
@@ -627,6 +765,7 @@ const P = [
  [/^(Füller|Kugelschreiber|Bleistift|Filzstift|Textmarker|Radierer) – Stärke\s*$/, (l,a) => `${W(a,l)} – ${['Width','Épaisseur','Spessore'][L3(l)]} `],
  [/^(Füller|Kugelschreiber|Bleistift|Filzstift) \(nochmals tippen: Stift wählen\)$/, (l,a) => `${W(a,l)} (${['tap again: choose pen','touche encore : choisir le stylo','tocca di nuovo: scegli la penna'][L3(l)]})`],
  [/^Stärke ([\d.]+)$/, (l,a) => `${['Width','Épaisseur','Spessore'][L3(l)]} ${a}`],
+ [/^Heute (\d.*)$/, (l,a) => `${W('Heute',l)} ${a}`],
  [/^Farbe (#\w+)$/, (l,a) => `${W('Farbe',l)} ${a}`]
 ];
 const SUBS = [ // Teilstücke in gemischten Zeilen (z. B. «Kunden › Siemens · 3 Seiten · 21.12.2026»)
@@ -790,12 +929,12 @@ function openPop(anchor, html, onMount){
   const p = document.createElement('div'); p.className='pop'; p.innerHTML = html;
   document.body.append(p); popEl = p;
   const r = anchor.getBoundingClientRect(), w = p.offsetWidth;
-  p.style.top = (r.bottom + 8) + 'px';
+  if(r.bottom + 8 + p.offsetHeight > innerHeight - 8 && r.top > innerHeight/2){ p.style.top = 'auto'; p.style.bottom = (innerHeight - r.top + 10) + 'px'; p.style.maxHeight = (r.top - 18) + 'px'; } else { p.style.top = (r.bottom + 8) + 'px'; p.style.maxHeight = (innerHeight - r.bottom - 16) + 'px'; }
   p.style.left = clamp(r.left + r.width/2 - w/2, 8, innerWidth - w - 8) + 'px';
   onMount && onMount(p);
   return p;
 }
-document.addEventListener('pointerdown', e => { if(popEl && !popEl.contains(e.target) && !e.target.closest('#bColor,#bPage,#bPenGrp,[data-tool],.more')) closePop(); }, true);
+document.addEventListener('pointerdown', e => { if(popEl && !popEl.contains(e.target) && !e.target.closest('#bColor,#bPage,#bPenGrp,#bTalk,[data-tool],.more')) closePop(); }, true);
 
 /* ---------- Vorlagen zeichnen ---------- */
 function drawTemplate(ctx, t, paper, H=PAGE_H){
@@ -964,6 +1103,7 @@ function renderPage(pg){
     if(b){ bmpCache.delete(pg.bg); bmpCache.set(pg.bg, b); ctx.drawImage(b, 0, 0, PAGE_W, pgH(pg)); }
     else if(b===undefined) loadBmp(pg.bg).then(()=>{ if(bmpCache.get(pg.bg)) renderPage(pg); });
   }
+  drawTaskMarks(ctx, pg);
   const hide = sel && sel.pg===pg ? sel.ids : null;
   for(const st of pg.strokes) if(!hide || !hide.has(st.id)) drawStroke(ctx, st);
 }
@@ -1000,7 +1140,7 @@ function setZoom(z, fx, fy){
 
 /* ---------- Speichern ---------- */
 const timers = new Map();
-const serialize = pg => ({id:pg.id, notebookId:pg.notebookId, template:pg.template, paper:pg.paper, bg:pg.bg||null, pdfText:pg.pdfText||'', h:pgH(pg), strokes:pg.strokes, deleted:pg.deleted, created:pg.created, updated:pg.updated});
+const serialize = pg => ({id:pg.id, notebookId:pg.notebookId, template:pg.template, paper:pg.paper, bg:pg.bg||null, pdfText:pg.pdfText||'', h:pgH(pg), strokes:pg.strokes, deleted:pg.deleted, tasks:pg.tasks && pg.tasks.length ? pg.tasks : undefined, created:pg.created, updated:pg.updated});
 function savePage(pg){
   searchIdx = null;
   pg.updated = Date.now();
@@ -1059,12 +1199,14 @@ $('fPdf').onchange = e => { const f = e.target.files[0]; e.target.value = ''; co
 const fmtDate = t => new Date(t).toLocaleDateString(LOCALE[LANG],{day:'2-digit',month:'2-digit',year:'numeric'});
 const FOLDER_SVG = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6.5A2.5 2.5 0 015.5 4h3.6a2 2 0 011.4.6L12 6h6.5A2.5 2.5 0 0121 8.5v9a2.5 2.5 0 01-2.5 2.5h-13A2.5 2.5 0 013 17.5z"/></svg>`;
 const NAV_ICON = {
+  today:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
+  tasks:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12l2.5 2.500 4.500-5"/></svg>',
   recent:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
   root:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5a2 2 0 012-2h11v16H6a2 2 0 00-2 2z"/><path d="M4 19V5M17 3v16M6 21h13"/></svg>',
   templates:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h3M8 17h6"/></svg>',
   side:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>'
 };
-const VIEW_NAME = {recent:'Zuletzt bearbeitet', root:'Meine Notizbücher', templates:'PDF-Vorlagen'};
+const VIEW_NAME = {today:'Heute', tasks:'Aufgaben', recent:'Zuletzt bearbeitet', root:'Meine Notizbücher', templates:'PDF-Vorlagen'};
 let folders = [], libView = {type:'root', id:null}, lastFolder = null, query = '';
 let libPrefs = {sort:'updated', mode:'grid', expanded:[]};
 try { Object.assign(libPrefs, JSON.parse(localStorage.getItem('nb-lib')||'{}')); const v = JSON.parse(localStorage.getItem('nb-view')||'null'); if(v) libView = v; } catch(e){}
@@ -1094,7 +1236,7 @@ const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u03
 async function buildIndex(){
   const map = new Map();
   for(const p of await DB.all('pages')){
-    const t = [...(p.strokes||[]).filter(s=>s.tool==='text').map(s=>s.text), p.pdfText||''].join('\n').trim();
+    const t = [...(p.strokes||[]).filter(s=>s.tool==='text').map(s=>s.text), ...liveTasks(p).map(x=>x.text||''), p.pdfText||''].join('\n').trim();
     if(!t) continue;
     if(!map.has(p.notebookId)) map.set(p.notebookId, []);
     map.get(p.notebookId).push({pageId:p.id, text:t, n:norm(t)});
@@ -1108,7 +1250,7 @@ function snippet(text, q){
   return (a?'…':'') + esc(flat.slice(a, i)) + '<mark>' + esc(flat.slice(i, i+q.length)) + '</mark>' + esc(flat.slice(i+q.length, b)) + (b<flat.length?'…':'');
 }
 async function loadLib(){
-  searchIdx = null;
+  searchIdx = null; scanKey = '';
   allBooks = await DB.all('notebooks');
   notebooks = allBooks.filter(n => n.kind!=='template');
   templates = allBooks.filter(n => n.kind==='template');
@@ -1117,7 +1259,7 @@ async function loadLib(){
 }
 async function showLibrary(){
   $('editor').hidden = true; $('library').hidden = false;
-  await loadLib(); renderLib();
+  await loadLib(); await renderLib();
 }
 
 function renderTree(){
@@ -1127,12 +1269,13 @@ function renderTree(){
     return `<div class="tn" style="padding-left:${depth*14}px"><button class="tc${kids.length?'':' none'}" data-toggle="${esc(f.id)}" aria-label="Auf-/Zuklappen">${open?'▾':'▸'}</button><button class="tl${libView.type==='folder'&&libView.id===f.id?' on':''}" data-folder="${esc(f.id)}" data-drop="${esc(f.id)}">${FOLDER_SVG}<span translate="no">${esc(f.name)}</span></button></div>` + (open ? kids.map(k=>node(k, depth+1)).join('') : '');
   };
   $('tree').innerHTML = folders.filter(f=>!f.parentId).sort(byName).map(f=>node(f,0)).join('');
-  document.querySelectorAll('#side .snav').forEach(b => { const v = b.dataset.view; b.innerHTML = NAV_ICON[v] + `<span>${VIEW_NAME[v]}</span>`; b.classList.toggle('on', !query && libView.type===v); if(v==='root') b.dataset.drop = ''; });
+  document.querySelectorAll('#side .snav').forEach(b => { const v = b.dataset.view; b.innerHTML = NAV_ICON[v] + `<span>${VIEW_NAME[v]}</span>`; b.classList.toggle('on', !query && libView.type===v); if(v==='root') b.dataset.drop = ''; if(v==='tasks'){ const n = openTasks().length; if(n) b.insertAdjacentHTML('beforeend', `<span class="cnt" translate="no">${n}</span>`); } });
 }
 function renderCrumbs(){
   let html;
   if(query) html = `<button data-crumb="search">Suche: «${esc(query)}»</button>`;
   else if(libView.type==='folder') html = `<button data-crumb="root" data-drop="">Meine Notizbücher</button>` + pathOf(libView.id).map(f=>`<i>›</i><button data-folder="${esc(f.id)}" data-drop="${esc(f.id)}" translate="no">${esc(f.name)}</button>`).join('');
+  else if(libView.type==='today') html = `<button data-crumb="today" translate="no">${esc(todayTitle())}</button>`;
   else html = `<button data-crumb="${libView.type}"${libView.type==='root'?' data-drop=""':''}>${VIEW_NAME[libView.type]}</button>`;
   $('crumbs').innerHTML = html;
 }
@@ -1154,7 +1297,11 @@ function tileBook(n, list, showPath, hit){
 }
 let thumbUrls = [];
 async function renderLib(){
-  saveLib(); renderTree(); renderCrumbs();
+  saveLib(); await scanTasks(); renderTree(); renderCrumbs();
+  const special = !query && (libView.type==='today' || libView.type==='tasks');
+  document.querySelector('.ltools').hidden = special; document.querySelectorAll('.libhint').forEach(x => x.hidden = special);
+  $('bTalk').hidden = !special;
+  if(special){ $('vhint').hidden = true; if(libView.type==='today') await renderToday(); else renderTasks(); return; }
   document.querySelectorAll('.ltools .seg button').forEach(b => b.classList.toggle('on', b.dataset.v===libPrefs.mode));
   $('sort').value = libPrefs.sort;
   const isT = libView.type==='templates' && !query;
@@ -1215,7 +1362,7 @@ function onContent(e){
   const n = allBooks.find(x=>x.id===b.dataset.book); if(!n) return;
   if(n.kind==='template' && !b.dataset.page) bookMenu(b.querySelector('.more') || b, n.id); else openNotebook(n.id, b.dataset.page);
 }
-$('content').addEventListener('click', onContent);
+$('content').addEventListener('click', e => { if(!onTaskClick(e)) onContent(e); });
 $('content').addEventListener('keydown', e => { if(e.key==='Enter') onContent(e); });
 
 /* Drag & Drop (Maus/Trackpad) */
@@ -1286,7 +1433,7 @@ async function copyNotebook(src, patch){
   const map = new Map((await DB.byNb(src.id)).map(p=>[p.id,p]));
   for(const pid of src.pageOrder){
     const p = map.get(pid); if(!p) continue;
-    const np = {...structuredClone(p), id:uid(), notebookId:n.id, deleted:[], created:now, updated:now};
+    const np = {...structuredClone(p), id:uid(), notebookId:n.id, deleted:[], tasks:undefined, created:now, updated:now};
     await DB.put('pages', np); n.pageOrder.push(np.id);
   }
   await putMeta('notebooks', n);
@@ -1540,7 +1687,7 @@ function asCopy(data){
   for(const n of data.notebooks) nid.set(n.id, uid());
   for(const p of data.pages) pid.set(p.id, uid());
   const now = Date.now();
-  data.pages = data.pages.map(p => ({...p, id:pid.get(p.id), notebookId:nid.get(p.notebookId)||p.notebookId, created:now, updated:now}));
+  data.pages = data.pages.map(p => ({...p, id:pid.get(p.id), notebookId:nid.get(p.notebookId)||p.notebookId, tasks:undefined, created:now, updated:now}));
   data.notebooks = data.notebooks.map(n => ({...n, id:nid.get(n.id), name:n.name + ' (Kopie)', pageOrder:(n.pageOrder||[]).map(x=>pid.get(x)||x), created:now, updated:now}));
   return data;
 }
@@ -1590,7 +1737,7 @@ async function openNotebook(id, gotoPage){
   $('editor').classList.toggle('ro', readOnly);
   $('roBanner').hidden = !readOnly;
   $('library').hidden = true; $('editor').hidden = false;
-  $('bTitle').textContent = nb.name + (nb.kind==='template' ? ' · Vorlage' : '');
+  $('bTitle').textContent = nb.name + (nb.kind==='template' ? ' · Vorlage' : ''); if(innerWidth <= 900) settings.taskPanel = false; renderPanel();
   pagesEl.innerHTML = '';
   for(const pg of pages) pagesEl.append(makePageEl(pg));
   scroller.scrollTop = 0; layout(); updateToolbar(); updatePageLabel();
@@ -1711,7 +1858,7 @@ $('bPage').onclick = () => {
       if(sel && sel.pg===pg) clearSelection();
       io.unobserve(pg.el); pg.el.remove(); pages.splice(i,1);
       undoStack = undoStack.filter(o=>o.pageId!==pg.id); redoStack = redoStack.filter(o=>o.pageId!==pg.id);
-      await DB.del('pages', pg.id); await tomb('pg', pg.id);
+      await DB.del('pages', pg.id); await tomb('pg', pg.id); renderPanel();
       if(!pages.length){ const np = newPage({notebookId:nb.id, template:nb.template, paper:nb.paper}); pages.push(np); pagesEl.append(makePageEl(np)); DB.put('pages',serialize(np)); }
       nb.pageOrder = pages.map(p=>p.id); touchNb(); gcAssets(); updateToolbar(); updatePageLabel(); };
     draw();
@@ -1764,12 +1911,12 @@ function selectStrokes(pg, strokes){
   const c = document.createElement('canvas'), b = document.createElement('div');
   const onlyText = strokes.length===1 && strokes[0].tool==='text';
   const hasInk = strokes.some(s => s.tool!=='text' && s.tool!=='highlighter');
-  b.className = 'selbox'; b.innerHTML = `<div class="selbar">${hasInk && HAS_CLAUDE?'<button data-a="ocr">In Text</button>':''}${onlyText?'<button data-a="edit">Bearbeiten</button>':''}<button data-a="dup">Duplizieren</button><button data-a="del">Löschen</button><button data-a="off">Fertig</button></div>`;
+  b.className = 'selbox'; b.innerHTML = `<div class="selbar">${nb.kind==='template' ? '' : `<button class="pri" data-a="task">${taskOf(pg, sel.ids) ? 'Aufgabe bearbeiten' : 'Als Aufgabe'}</button>`}${hasInk && HAS_CLAUDE?'<button data-a="ocr">In Text</button>':''}${onlyText?'<button data-a="edit">Bearbeiten</button>':''}<button data-a="dup">Duplizieren</button><button data-a="del">Löschen</button><button data-a="off">Fertig</button></div>`;
   pg.el.append(c, b); sel.canvas = c; sel.boxEl = b;
   b.querySelectorAll('[data-a]').forEach(btn => btn.addEventListener('pointerup', e => {
     e.stopPropagation();
     const a = btn.dataset.a;
-    if(a==='del') deleteSelection(); else if(a==='dup') duplicateSelection(); else if(a==='ocr') convertSelection(); else if(a==='edit') editTextSelection(); else clearSelection();
+    if(a==='task') taskFromSelection(); else if(a==='del') deleteSelection(); else if(a==='dup') duplicateSelection(); else if(a==='ocr') convertSelection(); else if(a==='edit') editTextSelection(); else clearSelection();
   }));
   renderPage(pg); drawSelection();
 }
@@ -1801,6 +1948,190 @@ function duplicateSelection(){
   pg.strokes.push(...copies); pushOp({type:'add', pageId:pg.id, strokes:copies}); savePage(pg);
   selectStrokes(pg, copies);
 }
+
+/* ---------- Aufgaben aus der Handschrift ----------
+   Gespeichert pro Seite (page.tasks), damit Sync, Backup und Export sie automatisch mitnehmen.
+   ink = eigene Kopie der Striche: die Aufgabe bleibt lesbar, auch wenn die Notiz später geändert wird. */
+const liveTasks = p => (p.tasks||[]).filter(t => !t.del);
+const isoDay = (d=new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const addDays = n => { const d = new Date(); d.setDate(d.getDate()+n); return isoDay(d); };
+const nextMonday = () => addDays(((8 - new Date().getDay()) % 7) || 7);
+const dayDate = iso => { const [y,m,d] = iso.split('-').map(Number); return new Date(y, m-1, d); };
+const todayTitle = () => { const s = new Date().toLocaleDateString(LOCALE[LANG], {weekday:'long', day:'numeric', month:'long'}); return s[0].toUpperCase() + s.slice(1); };
+function dueLabel(t){
+  if(!t.due) return 'Ohne Termin';
+  if(t.due===isoDay()) return 'Heute';
+  if(t.due===addDays(1)) return 'Morgen';
+  return dayDate(t.due).toLocaleDateString(LOCALE[LANG], {weekday:'short', day:'numeric', month:'numeric', ...(t.due.slice(0,4)===isoDay().slice(0,4) ? {} : {year:'2-digit'})});
+}
+const isLate = t => !!t.due && !t.done && t.due < isoDay();
+const byDue = (a,b) => (a.t.due||'9999').localeCompare(b.t.due||'9999') || a.t.created-b.t.created;
+
+let taskList = [], lastPages = new Map(), scanKey = '';
+async function scanTasks(){
+  const key = allBooks.map(n => n.id + ':' + revOf(n)).join('|');
+  if(key===scanKey) return;
+  const books = new Map(allBooks.filter(n=>n.kind!=='template').map(n=>[n.id,n])), out = [], last = new Map();
+  for(const p of await DB.all('pages')){
+    const n = books.get(p.notebookId); if(!n) continue;
+    const no = n.pageOrder.indexOf(p.id); if(no < 0) continue;
+    const l = last.get(n.id); if(!l || (p.edited||p.updated) > (l.edited||l.updated)) last.set(n.id, p);
+    for(const t of liveTasks(p)) out.push({t, pageId:p.id, nbId:n.id, name:n.name, no:no+1});
+  }
+  taskList = out.sort(byDue); lastPages = last; scanKey = key;
+}
+const openTasks = () => taskList.filter(x => !x.t.done);
+
+/* Handschrift einer Aufgabe zeichnen */
+function inkCanvas(t, maxW, maxH){
+  const list = t.ink||[]; const c = document.createElement('canvas'); if(!list.length) return c;
+  const bb = bboxOf(list), w = Math.max(1, bb.x1-bb.x0), h = Math.max(1, bb.y1-bb.y0), k = Math.min(maxW/w, maxH/h, .8), r = devicePixelRatio||1;
+  c.width = Math.ceil(w*k*r); c.height = Math.ceil(h*k*r); c.style.width = (w*k)+'px';
+  const ctx = c.getContext('2d'); ctx.setTransform(k*r,0,0,k*r,-bb.x0*k*r,-bb.y0*k*r);
+  for(const s of list) drawStroke(ctx, s);
+  return c;
+}
+/* Markierung auf der Seite */
+function drawTaskMarks(ctx, pg){
+  for(const t of liveTasks(pg)){
+    const ids = new Set(t.ids), list = pg.strokes.filter(s => ids.has(s.id)); if(!list.length) continue;
+    const b = bboxOf(list); ctx.save();
+    ctx.fillStyle = t.done ? 'rgba(191,220,255,.35)' : 'rgba(191,220,255,.75)';
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(b.x0-10, b.y0-6, b.x1-b.x0+20, b.y1-b.y0+12, 10) : ctx.rect(b.x0-10, b.y0-6, b.x1-b.x0+20, b.y1-b.y0+12); ctx.fill();
+    if(t.done){ ctx.strokeStyle = '#1d3fae'; ctx.lineWidth = 4; ctx.lineCap = ctx.lineJoin = 'round'; const x = Math.min(b.x1+20, PAGE_W-34), y = (b.y0+b.y1)/2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x+8, y+9); ctx.lineTo(x+24, y-10); ctx.stroke(); }
+    ctx.restore();
+  }
+}
+const taskOf = (pg, ids) => liveTasks(pg).find(t => t.ids.some(id => ids.has(id)));
+
+/* Ändern: geöffnete Seite im Speicher, sonst direkt in der Datenbank */
+async function patchTask(pageId, id, change){
+  const open = pages.find(p => p.id===pageId), now = Date.now();
+  const upd = p => { p.tasks = (p.tasks||[]).map(t => t.id===id ? {...t, ...change, m:now} : t); };
+  if(open){ upd(open); renderPage(open); savePage(open); renderPanel(); return; }
+  const p = await DB.get('pages', pageId); if(!p) return;
+  upd(p); p.edited = p.edited || p.updated; p.updated = now; await DB.put('pages', p);
+  const n = (await DB.all('notebooks')).find(x => x.id===p.notebookId); if(n) await putMeta('notebooks', n);
+  await loadLib(); await renderLib();
+}
+/* Dialog für Termin und Stichwort; Ergebnis: {due, text}, 'del' oder null */
+function taskDialog(t, isNew){
+  return new Promise(res => {
+    let due = t.due || '';
+    const quick = [['Heute', isoDay()], ['Morgen', addDays(1)], ['Nächste Woche', nextMonday()], ['Ohne Termin', '']];
+    const d = modal(`<form method="dialog"><h3>${isNew ? 'Neue Aufgabe' : 'Aufgabe bearbeiten'}</h3><div class="tprev"></div>
+      <label>Bis wann?</label><div class="prow" id="tdQ"></div><input type="date" id="tdD" aria-label="Datum wählen" style="margin-top:8px;width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);color:var(--ink)">
+      <label>Stichwort für die Suche (freiwillig)</label><input type="text" id="tdX" maxlength="120" autocomplete="off">
+      <div class="row"><button class="btn primary" value="ok">${isNew ? 'Aufgabe erstellen' : 'Speichern'}</button><button class="btn" value="cancel">Abbrechen</button>${isNew ? '' : '<button class="btn" value="del" style="margin-right:auto">Aufgabe entfernen</button>'}</div></form>`);
+    d.querySelector('.tprev').append(inkCanvas(t, 320, 90));
+    const inp = d.querySelector('#tdD'); d.querySelector('#tdX').value = t.text||'';
+    const draw = () => { inp.value = due; d.querySelector('#tdQ').innerHTML = quick.map(([n,v]) => `<button type="button" class="btn${v===due?' primary':''}" data-v="${v}">${n}</button>`).join(''); };
+    d.querySelector('#tdQ').onclick = e => { const b = e.target.closest('[data-v]'); if(b){ due = b.dataset.v; draw(); } };
+    inp.onchange = () => { due = inp.value; draw(); };
+    draw();
+    d.addEventListener('close', () => res(d.returnValue==='ok' ? {due:due||null, text:d.querySelector('#tdX').value.trim()} : d.returnValue==='del' ? 'del' : null));
+  });
+}
+async function editTask(pageId, t){
+  const v = await taskDialog(t, false); if(!v) return;
+  if(v==='del'){ await patchTask(pageId, t.id, {del:true, ink:[], ids:[], text:''}); toast('Aufgabe entfernt, deine Notiz bleibt'); }
+  else await patchTask(pageId, t.id, v);
+}
+async function taskFromSelection(){
+  if(!sel) return;
+  const pg = sel.pg, have = taskOf(pg, sel.ids), list = selStrokes();
+  if(have){ clearSelection(); editTask(pg.id, have); return; }
+  const now = Date.now(), bb = bboxOf(list), rd = v => Math.round(v*10)/10;
+  const t = {id:uid(), ids:list.map(s=>s.id), text:list.filter(s=>s.tool==='text').map(s=>s.text).join(' ').slice(0,120), due:null, done:0, created:now, m:now,
+    ink:list.map(s => ({tool:s.tool, color:s.color, size:s.size, ...(s.tool==='text' ? {text:s.text} : {}), pts:s.pts.map((v,i) => i%3===0 ? rd(v-bb.x0) : i%3===1 ? rd(v-bb.y0) : v)}))};
+  const v = await taskDialog(t, true); if(!v || v==='del') return;
+  Object.assign(t, v);
+  if(!pages.includes(pg)){ toast('Die Seite wurde inzwischen neu geladen. Bitte nochmals markieren.'); return; }
+  clearSelection();
+  pg.tasks = [...(pg.tasks||[]), t]; renderPage(pg); savePage(pg);
+  if(innerWidth > 900) settings.taskPanel = true;
+  saveSettings(); renderPanel(); layout(); toast('Aufgabe erstellt');
+}
+
+const CHECK = '<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i>';
+const tickHtml = t => `<button class="tk" data-tk aria-pressed="${!!t.done}" aria-label="${t.done ? 'Wieder öffnen' : 'Erledigt'}">${CHECK}</button>`;
+const dueHtml = t => `<button class="due${isLate(t)?' late':''}" data-due>${dueLabel(t)}</button>`;
+/* Seitenleiste im Editor */
+function renderPanel(){
+  const box = $('tpanel'), all = nb ? pages.flatMap(p => liveTasks(p).map(t => ({t, pageId:p.id}))) : [], n = all.filter(x=>!x.t.done).length;
+  $('bTasks').innerHTML = NAV_ICON.tasks + (n ? `<span translate="no">${n}</span>` : ''); $('bTasks').classList.toggle('on', !!settings.taskPanel);
+  $('bTasks').hidden = !!nb && nb.kind==='template'; box.hidden = !settings.taskPanel || !nb || readOnly || nb.kind==='template'; if(box.hidden) return;
+  all.sort((a,b) => !!a.t.done-!!b.t.done || byDue(a,b));
+  box.innerHTML = '<h3>Aus diesem Notizbuch</h3>' + (all.length ? '' : '<p>Umkreise eine Zeile mit dem Lasso und tippe auf «Als Aufgabe». Sie erscheint dann hier.</p>')
+    + all.map(x => `<div class="tcard${x.t.done?' isdone':''}" data-t="${esc(x.t.id)}" data-p="${esc(x.pageId)}">${tickHtml(x.t)}<button class="inkb" data-go aria-label="Zur Notiz"></button>${dueHtml(x.t)}</div>`).join('');
+  box.querySelectorAll('.tcard').forEach((el,i) => el.querySelector('.inkb').append(inkCanvas(all[i].t, 200, 54)));
+}
+$('bTasks').onclick = () => { settings.taskPanel = !settings.taskPanel; saveSettings(); renderPanel(); layout(); };
+$('tpanel').addEventListener('click', e => {
+  const c = e.target.closest('[data-t]'); if(!c) return;
+  const pg = pages.find(p => p.id===c.dataset.p), t = pg && liveTasks(pg).find(x => x.id===c.dataset.t); if(!t) return;
+  if(e.target.closest('[data-tk]')) patchTask(pg.id, t.id, {done:t.done ? 0 : Date.now()});
+  else if(e.target.closest('[data-due]')) editTask(pg.id, t);
+  else if(e.target.closest('[data-go]')){ const s = pg.strokes.find(x => t.ids.includes(x.id)), y = s ? s.pts[1]/PAGE_W*pg.el.offsetWidth : 0; scroller.scrollTo({top:Math.max(0, pg.el.offsetTop + y - 160), behavior:'smooth'}); }
+});
+/* Handballen: Werkzeugleiste reagiert nicht auf Berührung, solange der Stift schreibt */
+document.querySelector('.tools').addEventListener('click', e => { if(e.pointerType==='touch' && performance.now()-lastPen < 900){ e.stopPropagation(); e.preventDefault(); } }, true);
+
+/* Aufgabenliste und Startseite */
+const rowHtml = x => `<div class="trow${x.t.done?' isdone':''}" data-t="${esc(x.t.id)}">${tickHtml(x.t)}<button class="inkb" data-go><small><span translate="no">${esc(x.name)}</span> · <span>Seite ${x.no}</span></small></button>${dueHtml(x.t)}</div>`;
+function fillInk(root, h){
+  root.querySelectorAll('.trow').forEach(el => { const x = taskList.find(y => y.t.id===el.dataset.t), b = el.querySelector('.inkb'); b.prepend(inkCanvas(x.t, Math.max(120, Math.min(420, b.clientWidth)), h)); });
+}
+function onTaskClick(e){
+  const o = e.target.closest('[data-open]'); if(o){ openNotebook(o.dataset.open, o.dataset.pg); return true; }
+  const v = e.target.closest('[data-goview]'); if(v){ setView({type:v.dataset.goview, id:null}); return true; }
+  const c = e.target.closest('[data-chip]'); if(c){ taskFilter = c.dataset.chip; renderTasks(); return true; }
+  if(e.target.closest('[data-new]')){ newTalk(e.target.closest('[data-new]')); return true; }
+  const r = e.target.closest('.trow'); if(!r) return false;
+  const x = taskList.find(y => y.t.id===r.dataset.t); if(!x) return true;
+  if(e.target.closest('[data-tk]')) patchTask(x.pageId, x.t.id, {done:x.t.done ? 0 : Date.now()});
+  else if(e.target.closest('[data-due]')) editTask(x.pageId, x.t);
+  else if(e.target.closest('[data-go]')) openNotebook(x.nbId, x.pageId);
+  return true;
+}
+let taskFilter = '';
+function renderTasks(){
+  const names = new Map(taskList.map(x => [x.nbId, x.name])); if(taskFilter && !names.has(taskFilter)) taskFilter = '';
+  const list = taskList.filter(x => !taskFilter || x.nbId===taskFilter), open = list.filter(x => !x.t.done), now = isoDay(), mon = nextMonday();
+  const groups = [
+    ['Überfällig', open.filter(x => isLate(x.t))], ['Heute', open.filter(x => x.t.due===now)],
+    ['Diese Woche', open.filter(x => x.t.due > now && x.t.due < mon)], ['Später', open.filter(x => x.t.due && x.t.due >= mon)],
+    ['Ohne Termin', open.filter(x => !x.t.due)], ['Erledigt', list.filter(x => x.t.done).sort((a,b) => b.t.done-a.t.done).slice(0,20)]].filter(g => g[1].length);
+  const chips = names.size > 1 ? `<div class="chips"><button class="chip${taskFilter?'':' on'}" data-chip="">Alle</button>${[...names].map(([id,n]) => `<button class="chip${taskFilter===id?' on':''}" data-chip="${esc(id)}" translate="no">${esc(n)}</button>`).join('')}</div>` : '<div style="height:18px"></div>';
+  $('content').innerHTML = chips + (groups.length ? `<div class="panel">${groups.map(([n,l]) => `<section class="tgrp"><h3>${n}</h3><div>${l.map(rowHtml).join('')}</div></section>`).join('')}</div>`
+    : '<div class="empty">Noch keine Aufgaben. Öffne ein Notizbuch, umkreise eine Zeile mit dem Lasso und tippe auf «Als Aufgabe».</div>');
+  fillInk($('content'), 58);
+}
+const agoLabel = ts => { const d = new Date(ts), t = d.toLocaleTimeString(LOCALE[LANG], {hour:'2-digit', minute:'2-digit'}); return isoDay(d)===isoDay() ? `Heute ${t}` : fmtDate(ts); };
+async function renderToday(){
+  const rec = [...notebooks].sort((a,b) => b.updated-a.updated), n = rec[0], open = openTasks();
+  if(!n){ $('content').innerHTML = '<div class="empty" style="margin-top:20px"><p style="margin:0 0 16px">Noch keine Notizbücher. Starte mit deinem ersten Gespräch.</p><button class="btn primary" data-new>+ Neues Gespräch</button></div>'; return; }
+  const p = lastPages.get(n.id);
+  $('content').innerHTML = `<div class="today"><div><button class="hero" data-open="${esc(n.id)}" data-pg="${p?esc(p.id):''}"><span class="ht" translate="no">${esc(n.name)}</span><span class="hs">${agoLabel(n.updated)}</span><span class="hb">${ico('pencil')}<span>Weiterschreiben</span></span></button>
+    ${rec.length > 1 ? `<h2 style="margin-top:24px">Zuletzt bearbeitet</h2><div class="recents">${rec.slice(1,4).map(x => `<button class="rc" data-open="${esc(x.id)}"><b class="${/^#fff/i.test(x.color)?'lt':''}" style="background:${esc(x.color)}" translate="no">${esc(x.name)}</b>${x.pageOrder.length} ${x.pageOrder.length===1?'Seite':'Seiten'} · ${fmtDate(x.updated)}</button>`).join('')}</div>` : ''}</div>
+    <section class="panel"><div class="th"><h2>Offen aus deinen Gesprächen</h2>${open.length ? `<button class="lnk" data-goview="tasks">Alle anzeigen</button>` : ''}</div>${open.length ? open.slice(0,6).map(rowHtml).join('') : '<p class="tempty">Nichts offen. Umkreise in einer Notiz eine Zeile mit dem Lasso und tippe auf «Als Aufgabe».</p>'}</section></div>`;
+  fillInk($('content'), 40);
+  if(!p) return;
+  const box = $('content').querySelector('.hero'), c = document.createElement('canvas'), W = Math.round(box.clientWidth*.5*Math.min(2, devicePixelRatio||1)), H0 = p.h||PAGE_H, k = W/PAGE_W;
+  if(p.bg) await loadBmp(p.bg);
+  c.width = W; c.height = Math.round(H0*k); const ctx = c.getContext('2d'); ctx.setTransform(k,0,0,k,0,0);
+  drawTemplate(ctx, p.template, p.paper, H0); const bm = p.bg && bmpCache.get(p.bg); if(bm) ctx.drawImage(bm, 0, 0, PAGE_W, H0);
+  drawTaskMarks(ctx, p); for(const s of p.strokes) drawStroke(ctx, s);
+  if(box.isConnected) box.append(c);
+}
+/* Neues Gespräch: leeres Notizbuch oder PDF-Vorlage */
+function newTalk(anchor){
+  if(!templates.length){ newNotebookDialog(); return; }
+  openPop(anchor, `<h4>Neues Gespräch</h4><div class="prow" style="flex-direction:column;align-items:stretch"><button class="btn primary" data-n="">Leeres Notizbuch</button>${[...templates].sort(byName).map(t => `<button class="btn" data-n="${esc(t.id)}" translate="no">${esc(t.name)}</button>`).join('')}</div>`, p => {
+    p.onclick = e => { const b = e.target.closest('[data-n]'); if(!b) return; closePop(); const t = templates.find(x => x.id===b.dataset.n); t ? notebookFromTemplate(t) : newNotebookDialog(); };
+  });
+}
+$('bTalk').onclick = () => { if(popEl){ closePop(); return; } newTalk($('bTalk')); };
 
 /* ---------- Handschrift → Text (Claude) ---------- */
 function busyCancel(text, onCancel){
@@ -2025,7 +2356,7 @@ function drawLive(){
 }
 function drawLasso(){
   const p = drawing.poly; clearLive();
-  liveCtx.save(); liveCtx.strokeStyle = '#5f7a1f'; liveCtx.lineWidth = 2.5; liveCtx.setLineDash([10,8]); liveCtx.fillStyle = 'rgba(95,122,31,.07)';
+  liveCtx.save(); liveCtx.strokeStyle = '#1d4ed0'; liveCtx.lineWidth = 2.5; liveCtx.setLineDash([10,8]); liveCtx.fillStyle = 'rgba(29,78,208,.08)';
   liveCtx.beginPath(); liveCtx.moveTo(p[0],p[1]); for(let i=2;i<p.length;i+=2) liveCtx.lineTo(p[i],p[i+1]); liveCtx.closePath(); liveCtx.fill(); liveCtx.stroke();
   liveCtx.restore();
 }
@@ -2221,7 +2552,7 @@ const CFG = window.NOTIZBLOCK_CONFIG || {};
 const IS_PWA = !!window.NOTIZBLOCK_PWA;
 const SYNC_ON = !!(CFG.clientId && window.msal);
 const SCOPES = ['Files.ReadWrite', 'User.Read'];
-var APP_VERSION = '2027-01-v';
+var APP_VERSION = '2027-02-a';
 const ROOT = '/me/drive/root:/' + (CFG.folder || 'Apps/Notizblock');
 let msalApp = null, account = null, syncState = 'off', syncBusy = false, syncAgain = false, syncTimer = 0, lastSyncAt = 0, syncErr = '', metaCache = null;
 const hashId = s => { let h = 5381; for(const c of String(s)) h = ((h<<5)+h+c.charCodeAt(0))|0; return (h>>>0).toString(36); };
@@ -2312,10 +2643,13 @@ function mergePage(a, b){
   for(const s of a.strokes||[]) map.set(s.id, s);
   for(const s of b.strokes||[]){ const x = map.get(s.id); if(!x || (s.m||0) > (x.m||0)) map.set(s.id, s); }
   const newer = (b.updated||0) > (a.updated||0) ? b : a;
+  const tm = new Map();   // Aufgaben: pro Aufgabe gewinnt die neuere Änderung
+  for(const t of [...(a.tasks||[]), ...(b.tasks||[])]){ const x = tm.get(t.id); if(!x || (t.m||0) > (x.m||0)) tm.set(t.id, t); }
+  const tasks = [...tm.values()].sort((x,y) => (x.created-y.created) || (x.id<y.id?-1:1));
   return {...a, template:newer.template, paper:newer.paper, bg:newer.bg||a.bg||b.bg||null, h:newer.h||a.h, notebookId:a.notebookId||b.notebookId,
-    strokes:[...map.values()].filter(s=>!del.has(s.id)), deleted:[...del], updated:Math.max(a.updated||0, b.updated||0), created:Math.min(a.created||Infinity, b.created||Infinity)};
+    strokes:[...map.values()].filter(s=>!del.has(s.id)), deleted:[...del], tasks:tasks.length ? tasks : undefined, updated:Math.max(a.updated||0, b.updated||0), created:Math.min(a.created||Infinity, b.created||Infinity)};
 }
-const pageJson = p => JSON.stringify({id:p.id, notebookId:p.notebookId, template:p.template, paper:p.paper, bg:p.bg||null, pdfText:p.pdfText||'', h:p.h||PAGE_H, strokes:p.strokes, deleted:p.deleted||[], created:p.created, updated:p.updated});
+const pageJson = p => JSON.stringify({id:p.id, notebookId:p.notebookId, template:p.template, paper:p.paper, bg:p.bg||null, pdfText:p.pdfText||'', h:p.h||PAGE_H, strokes:p.strokes, deleted:p.deleted||[], tasks:p.tasks && p.tasks.length ? p.tasks : undefined, created:p.created, updated:p.updated});
 
 async function syncOnce(){
   const meta = await getMeta();
@@ -2342,7 +2676,7 @@ async function syncOnce(){
   const ids = new Set([...lPages.keys(), ...[...remotePages.keys()].filter(n=>n.endsWith('.json')).map(n=>n.slice(0,-5))]);
   const changed = [];
   await pool(ids, 4, async id => {
-    const L = lPages.get(id), R = remotePages.get(id + '.json');
+    let L = lPages.get(id); const R = remotePages.get(id + '.json');
     if(tombs.pg[id]){
       if(L) await DB.del('pages', id);
       if(R){ const d = await g(`${ROOT}/pages/${id}.json`, {method:'DELETE'}); if(!d.ok && d.status!==404) throw new Error('Löschen ' + d.status); }
@@ -2351,6 +2685,7 @@ async function syncOnce(){
     let merged = L, remoteJson = null;
     if(R && meta.pageEtag[id]!==R.eTag){
       const rp = await (await fetch(R.url)).json(); remoteJson = pageJson(rp);
+      if(L) L = await DB.get('pages', id) || L;   // inzwischen lokal geändert (z. B. Aufgabe abgehakt)
       merged = L ? mergePage(L, rp) : rp;
       if(!L || pageJson(merged)!==pageJson(L)){ await DB.put('pages', merged); changed.push(merged); }
       meta.pageEtag[id] = R.eTag;
@@ -2570,7 +2905,7 @@ async function refreshAfterSync(changedPages, books){
     for(const cp of changedPages){
       const pg = pages.find(p=>p.id===cp.id); if(!pg) continue;
       const m = mergePage(serialize(pg), cp);
-      Object.assign(pg, {strokes:m.strokes, deleted:m.deleted, template:m.template, paper:m.paper, bg:m.bg, h:m.h});
+      Object.assign(pg, {strokes:m.strokes, deleted:m.deleted, template:m.template, paper:m.paper, bg:m.bg, h:m.h, tasks:m.tasks}); if(typeof renderPanel==='function') renderPanel();
       if(sel && sel.pg===pg) clearSelection();
       if(!(drawing && drawing.pg===pg)) renderPage(pg);
       if(pageJson(m)!==pageJson(cp)) savePage(pg);
@@ -2642,7 +2977,7 @@ function applyMode(m){
   const next = m==='dark' ? 'sun' : 'moon', label = m==='dark' ? 'Hellmodus' : 'Dunkelmodus';
   $('bMode').innerHTML = ico(next); $('bMode').title = label;
   $('bModeSide').innerHTML = ico(next) + `<span>${label}</span>`;
-  const tc = document.querySelector('meta[name=theme-color]'); if(tc) tc.content = m==='dark' ? '#121410' : '#f5f5f0';
+  const tc = document.querySelector('meta[name=theme-color]'); if(tc) tc.content = m==='dark' ? '#101219' : '#f4f7fb';
 }
 const toggleMode = () => applyMode(document.documentElement.dataset.mode==='dark' ? 'light' : 'dark');
 $('bMode').onclick = toggleMode; $('bModeSide').onclick = toggleMode;
@@ -2659,6 +2994,7 @@ applyMode(document.documentElement.dataset.mode==='dark' ? 'dark' : 'light');
   if(!DB.ok) toast('Lokaler Speicher nicht verfügbar: Notizen gehen beim Schliessen verloren.', 5000);
   await migrateTemplates();
   await maybeAdoptLocal();
+  libView = {type:'today', id:null};
   await showLibrary(); renderAcct();
   if(account) syncNow();
 })();

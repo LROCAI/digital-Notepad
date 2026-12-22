@@ -369,7 +369,7 @@ dialog.m p{margin:0;color:var(--muted)}
     <button class="ib" id="bUndo" title="Rückgängig (Strg+Z)" aria-label="Rückgängig"></button>
     <button class="ib" id="bRedo" title="Wiederholen (Strg+Y)" aria-label="Wiederholen"></button>
     <span class="sep"></span>
-    <div class="pind"><button id="bPrev" title="Vorherige Seite" aria-label="Vorherige Seite"></button><span id="pLabel">Seite 1 / 1</span><button id="bNext" title="Nächste Seite" aria-label="Nächste Seite"></button><button id="bAddPage" title="Neue Seite nach dieser" aria-label="Neue Seite"></button></div>
+    <div class="pind"><button id="bPrev" title="Vorherige Seite" aria-label="Vorherige Seite"></button><span id="pLabel">Seite 1 / 1</span><button id="bNext" title="Nächste Seite" aria-label="Nächste Seite"></button><button id="bAddPage" title="Neue Seite nach dieser" aria-label="Neue Seite"></button><button id="bDelPage" title="Diese Seite löschen" aria-label="Seite löschen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div>
     <button class="ib" id="bTasks" title="Aufgaben aus diesem Notizbuch" aria-label="Aufgaben"></button>
     <button class="ib" id="bPage" title="Seite: Vorlage, Papier, PDF einfügen, löschen" aria-label="Seite"></button>
     <button class="ib" id="bZoomOut" title="Verkleinern" aria-label="Verkleinern"></button>
@@ -609,6 +609,8 @@ const D = {
 'Notizbuch löschen?':['Delete notebook?','Supprimer le carnet ?','Eliminare il quaderno?'],
 'Vorlage löschen?':['Delete template?','Supprimer le modèle ?','Eliminare il modello?'],
 'Ordner löschen?':['Delete folder?','Supprimer le dossier ?','Eliminare la cartella?'],
+'Diese Seite löschen':['Delete this page','Supprimer cette page','Elimina questa pagina'],
+'Seite gelöscht':['Page deleted','Page supprimée','Pagina eliminata'],
 'Seite löschen?':['Delete page?','Supprimer la page ?','Eliminare la pagina?'],
 'Schreibschutz aufheben?':['Remove write protection?','Retirer la protection ?','Rimuovere la protezione?'],
 'Abmelden?':['Sign out?','Se déconnecter ?','Uscire?'],
@@ -676,6 +678,17 @@ const D = {
 'PDF-Seiten einfügen':['Insert PDF pages','Insérer des pages PDF','Inserisci pagine PDF'],
 'Handschrift → Text':['Handwriting → text','Écriture → texte','Scrittura → testo'],
 'Seite löschen':['Delete page','Supprimer la page','Elimina pagina'],
+'Handschrift wird gelesen …':['Reading handwriting …','Lecture de l’écriture …','Lettura della scrittura …'],
+'Texterkennung wird geladen (einmalig rund 25 MB) …':['Loading text recognition (about 25 MB, once) …','Chargement de la reconnaissance (env. 25 Mo, une seule fois) …','Caricamento del riconoscimento (circa 25 MB, una sola volta) …'],
+'Hier wurde keine Schrift erkannt.':['No handwriting was recognised here.','Aucune écriture reconnue ici.','Qui non è stata riconosciuta alcuna scrittura.'],
+'Dateien der Texterkennung fehlen auf dem Server. Bitte alle Dateien aus dem Update hochladen.':['Text recognition files are missing on the server. Please upload all files from the update.','Des fichiers de reconnaissance manquent sur le serveur. Charge tous les fichiers de la mise à jour.','Sul server mancano file del riconoscimento. Carica tutti i file dell’aggiornamento.'],
+'Für die erste Texterkennung braucht es einmal Internet.':['The first text recognition needs an internet connection once.','La première reconnaissance nécessite une connexion Internet.','Il primo riconoscimento richiede una connessione Internet.'],
+'Handschrift ist jetzt durchsuchbar':['Handwriting is now searchable','L’écriture est maintenant consultable par recherche','La scrittura è ora ricercabile'],
+'Gesucht wird in Titeln, Textfeldern, Aufgaben, PDF-Vorlagen und gelesener Handschrift.':['Searching titles, text boxes, tasks, PDF templates and handwriting that has been read.','Recherche dans les titres, zones de texte, tâches, modèles PDF et l’écriture déjà lue.','Ricerca in titoli, caselle di testo, attività, modelli PDF e scrittura già letta.'],
+'Handschrift lesen':['Read handwriting','Lire l’écriture','Leggi scrittura'],
+'Handschrift lesen (1 Seite)':['Read handwriting (1 page)','Lire l’écriture (1 page)','Leggi scrittura (1 pagina)'],
+'Wird gelesen …':['Reading …','Lecture …','Lettura …'],
+'Wird geladen …':['Loading …','Chargement …','Caricamento …'],
 'In Text':['To text','En texte','In testo'],
 'Bearbeiten':['Edit','Modifier','Modifica'],
 'Fertig':['Done','Terminé','Fatto'],
@@ -737,6 +750,10 @@ const L3 = l => ({en:0, fr:1, it:2})[l];
 const W = (de, lang) => { const e = D[de]; return e ? e[L3(lang)] : de; };
 // Muster für Texte mit Namen und Zahlen
 const P = [
+ [/^Seite (\d+) wird mit allen Notizen und Aufgaben \((\d+)\) endgültig gelöscht\.$/, (l,a,b) => [`Page ${a} will be permanently deleted with all its notes and tasks (${b}).`,`La page ${a} sera définitivement supprimée avec toutes ses notes et tâches (${b}).`,`La pagina ${a} verrà eliminata definitivamente con tutte le note e attività (${b}).`][L3(l)]],
+ [/^Handschrift lesen \((\d+) Seiten\)$/, (l,a) => [`Read handwriting (${a} pages)`,`Lire l’écriture (${a} pages)`,`Leggi scrittura (${a} pagine)`][L3(l)]],
+ [/^Handschrift wird gelesen: Seite (\d+) von (\d+) …$/, (l,a,b) => [`Reading handwriting: page ${a} of ${b} …`,`Lecture de l’écriture : page ${a} sur ${b} …`,`Lettura della scrittura: pagina ${a} di ${b} …`][L3(l)]],
+ [/^(\d+) von (\d+) Seiten gelesen\. Der Rest folgt beim nächsten Mal\.$/, (l,a,b) => [`${a} of ${b} pages read. The rest will follow next time.`,`${a} pages sur ${b} lues. Le reste suivra la prochaine fois.`,`${a} pagine su ${b} lette. Il resto seguirà la prossima volta.`][L3(l)]],
  [/^«(.+)» aus OneDrive übernommen$/, (l,a) => [`«${a}» taken over from OneDrive`,`«${a}» repris depuis OneDrive`,`«${a}» importato da OneDrive`][L3(l)]],
  [/^«(.+)» aus OneDrive als Vorlage übernommen$/, (l,a) => [`«${a}» added from OneDrive as template`,`«${a}» ajouté depuis OneDrive comme modèle`,`«${a}» aggiunto da OneDrive come modello`][L3(l)]],
  [/^Ablage läuft: (\d+) von (\d+) …$/, (l,a,b) => [`Saving: ${a} of ${b} …`,`Enregistrement : ${a} sur ${b} …`,`Salvataggio: ${a} di ${b} …`][L3(l)]],
@@ -1242,9 +1259,9 @@ let allBooks = [];
 let searchIdx = null;
 const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 async function buildIndex(){
-  const map = new Map();
+  const map = new Map(), ocr = await ocrTexts();
   for(const p of await DB.all('pages')){
-    const t = [...(p.strokes||[]).filter(s=>s.tool==='text').map(s=>s.text), ...liveTasks(p).map(x=>[x.text,x.note].filter(Boolean).join(' ')), p.pdfText||''].join('\n').trim();
+    const t = [...(p.strokes||[]).filter(s=>s.tool==='text').map(s=>s.text), ...liveTasks(p).map(x=>[x.text,x.note].filter(Boolean).join(' ')), p.pdfText||'', ocr.has(p.id) ? ocr.get(p.id).text : ''].join('\n').trim();
     if(!t) continue;
     if(!map.has(p.notebookId)) map.set(p.notebookId, []);
     map.get(p.notebookId).push({pageId:p.id, text:t, n:norm(t)});
@@ -1328,11 +1345,12 @@ async function renderLib(){
       hits.set(n.id, f ? {pageId:f.pageId, pageNo:n.pageOrder.indexOf(f.pageId)+1 || null, html:snippet(f.text, q)} : {});
     }
     bl = sorted(allBooks.filter(n=>hits.has(n.id))); showPath = true;
-    hint = HAS_CLAUDE ? 'Gesucht wird in Titeln, Textfeldern und im Text der PDF-Vorlagen. Handschrift wird durchsuchbar, sobald du sie mit «In Text» umwandelst.' : 'Gesucht wird in Titeln, Textfeldern und im Text der PDF-Vorlagen. Handschrift selbst ist noch nicht durchsuchbar.';
+    hint = HAS_CLAUDE ? 'Gesucht wird in Titeln, Textfeldern und im Text der PDF-Vorlagen. Handschrift wird durchsuchbar, sobald du sie mit «In Text» umwandelst.' : 'Gesucht wird in Titeln, Textfeldern, Aufgaben, PDF-Vorlagen und gelesener Handschrift.';
   } else if(libView.type==='recent'){ bl = [...notebooks].sort((a,b)=>b.updated-a.updated).slice(0,30); showPath = true; hint = 'Die 30 zuletzt bearbeiteten Notizbücher aus allen Ordnern.'; }
   else if(libView.type==='templates'){ bl = sorted(templates); hint = 'Originale sind schreibgeschützt. «Neue Notiz daraus» für ein Gespräch oder Meeting, «Kopie erstellen» für eine eigene, bearbeitbare Version der Vorlage.'; }
   else { const fid = libView.type==='folder' ? libView.id : null; fl = folders.filter(f=>(f.parentId||null)===fid).sort(byName); bl = sorted(notebooks.filter(n=>(n.folderId||null)===fid)); }
   $('vhint').textContent = hint; $('vhint').hidden = !hint;
+  if(query && HAS_OCR && !HAS_CLAUDE){ const n = (await pendingInk()).length; if(n){ const b = document.createElement('button'); b.className = 'btn'; b.id = 'bInk'; b.style.marginLeft = '10px'; b.textContent = n===1 ? 'Handschrift lesen (1 Seite)' : `Handschrift lesen (${n} Seiten)`; b.onclick = makeSearchable; $('vhint').append(b); } }
   const items = fl.map(f=>tileFolder(f, list)).join('') + bl.map(n=>tileBook(n, list, showPath, hits.get(n.id))).join('');
   const emptyMsg = query ? 'Nichts gefunden.' : libView.type==='templates' ? 'Noch keine PDF-Vorlagen. Lade z. B. deine Besuchs-Checkliste hoch.' : libView.type==='recent' ? 'Noch keine Notizbücher.' : 'Dieser Ordner ist leer. Lege ein Notizbuch oder einen Unterordner an, oder ziehe etwas hierher.';
   $('content').innerHTML = items ? `<div class="${list?'list':'grid'}">${items}</div>` : `<div class="empty" data-drop="${libView.type==='folder'?esc(libView.id):''}">${emptyMsg}</div>`;
@@ -1844,11 +1862,25 @@ function insertPages(after, list){
 }
 function addPage(after){ const ref = pages[after]; insertPages(after, [newPage({notebookId:nb.id, template:nb.template||'blank', paper:nb.paper||ref.paper})]); }
 $('bAddPage').onclick = () => addPage(currentIndex());
+async function deletePage(pg){
+  const no = pages.indexOf(pg)+1, n = liveTasks(pg).length; if(!no) return;
+  if(!(await askConfirm('Seite löschen?', n ? `Seite ${no} wird mit allen Notizen und Aufgaben (${n}) endgültig gelöscht.` : `Seite ${no} wird mit allen Notizen endgültig gelöscht.`))) return;
+  const i = pages.findIndex(p => p.id===pg.id); if(i<0) return;   // Seiten können sich durch die Synchronisierung geändert haben
+  pg = pages[i];
+  if(sel && sel.pg===pg) clearSelection();
+  clearTimeout(timers.get(pg.id)); timers.delete(pg.id);   // sonst legt ein noch offenes Speichern die Seite wieder an
+  io.unobserve(pg.el); pg.el.remove(); pages.splice(i,1);
+  undoStack = undoStack.filter(o=>o.pageId!==pg.id); redoStack = redoStack.filter(o=>o.pageId!==pg.id);
+  await DB.del('pages', pg.id); await DB.del('meta', 'ocr:'+pg.id); await tomb('pg', pg.id); searchIdx = null; renderPanel();
+  if(!pages.length){ const np = newPage({notebookId:nb.id, template:nb.template, paper:nb.paper}); pages.push(np); pagesEl.append(makePageEl(np)); DB.put('pages',serialize(np)); }
+  nb.pageOrder = pages.map(p=>p.id); touchNb(); gcAssets(); updateToolbar(); updatePageLabel(); toast('Seite gelöscht');
+}
+$('bDelPage').onclick = () => { closePop(); const pg = pages[currentIndex()]; if(pg) deletePage(pg); };
 $('bPage').onclick = () => {
   if(popEl){ closePop(); return; }
   const i = currentIndex(), pg = pages[i];
   openPop($('bPage'), `<h4>Vorlage für Seite ${i+1}${pg.bg?' (unter dem PDF)':''}</h4><div class="tpls" id="pTpl"></div><h4>Papier</h4><div class="prow" id="pPap"></div>
-    <div class="prow"><button class="btn" id="pAdd">Neue Seite danach</button><button class="btn" id="pPdf">PDF-Seiten einfügen</button>${HAS_CLAUDE?'<button class="btn" id="pOcr">Handschrift → Text</button>':''}<button class="btn danger" id="pDelPg">Seite löschen</button></div>`, p => {
+    <div class="prow"><button class="btn" id="pAdd">Neue Seite danach</button><button class="btn" id="pPdf">PDF-Seiten einfügen</button>${HAS_OCR?'<button class="btn" id="pOcr">Handschrift → Text</button>':''}<button class="btn danger" id="pDelPg">Seite löschen</button></div>`, p => {
     const draw = () => {
       fillTpls(p.querySelector('#pTpl'), pg.template, pg.paper, t => { pg.template = t; nb.template = t; renderPage(pg); savePage(pg); draw(); });
       p.querySelector('#pPap').innerHTML = PAPERS.map(x=>`<button class="btn${x.c===pg.paper?' primary':''}" data-p="${x.c}">${x.n}</button>`).join('');
@@ -1860,15 +1892,8 @@ $('bPage').onclick = () => {
       const list = await pdfToPages(f); if(!list || !list.length) return;
       insertPages(i, list.map(x => newPage({notebookId:nb.id, bg:x.asset, h:x.h, pdfText:x.text||''})));
       toast(`${list.length} PDF-Seite(n) eingefügt`); };
-    if(HAS_CLAUDE) p.querySelector('#pOcr').onclick = () => { closePop(); transcribePage(pg); };
-    p.querySelector('#pDelPg').onclick = async () => { closePop();
-      if(!(await askConfirm('Seite löschen?', `Seite ${i+1} wird mit allen Notizen endgültig gelöscht.`))) return;
-      if(sel && sel.pg===pg) clearSelection();
-      io.unobserve(pg.el); pg.el.remove(); pages.splice(i,1);
-      undoStack = undoStack.filter(o=>o.pageId!==pg.id); redoStack = redoStack.filter(o=>o.pageId!==pg.id);
-      await DB.del('pages', pg.id); await tomb('pg', pg.id); renderPanel();
-      if(!pages.length){ const np = newPage({notebookId:nb.id, template:nb.template, paper:nb.paper}); pages.push(np); pagesEl.append(makePageEl(np)); DB.put('pages',serialize(np)); }
-      nb.pageOrder = pages.map(p=>p.id); touchNb(); gcAssets(); updateToolbar(); updatePageLabel(); };
+    if(HAS_OCR) p.querySelector('#pOcr').onclick = () => { closePop(); transcribePage(pg); };
+    p.querySelector('#pDelPg').onclick = () => { closePop(); deletePage(pg); };
     draw();
   });
 };
@@ -1919,7 +1944,7 @@ function selectStrokes(pg, strokes){
   const c = document.createElement('canvas'), b = document.createElement('div');
   const onlyText = strokes.length===1 && strokes[0].tool==='text';
   const hasInk = strokes.some(s => s.tool!=='text' && s.tool!=='highlighter');
-  b.className = 'selbox'; b.innerHTML = `<div class="selbar">${nb.kind==='template' ? '' : `<button class="pri" data-a="task">${taskOf(pg, sel.ids) ? 'Aufgabe bearbeiten' : 'Als Aufgabe'}</button>`}${hasInk && HAS_CLAUDE?'<button data-a="ocr">In Text</button>':''}${onlyText?'<button data-a="edit">Bearbeiten</button>':''}<button data-a="dup">Duplizieren</button><button data-a="del">Löschen</button><button data-a="off">Fertig</button></div>`;
+  b.className = 'selbox'; b.innerHTML = `<div class="selbar">${nb.kind==='template' ? '' : `<button class="pri" data-a="task">${taskOf(pg, sel.ids) ? 'Aufgabe bearbeiten' : 'Als Aufgabe'}</button>`}${hasInk && HAS_OCR?'<button data-a="ocr">In Text</button>':''}${onlyText?'<button data-a="edit">Bearbeiten</button>':''}<button data-a="dup">Duplizieren</button><button data-a="del">Löschen</button><button data-a="off">Fertig</button></div>`;
   pg.el.append(c, b); sel.canvas = c; sel.boxEl = b;
   b.querySelectorAll('[data-a]').forEach(btn => btn.addEventListener('pointerup', e => {
     e.stopPropagation();
@@ -2029,7 +2054,7 @@ function taskDialog(t, isNew){
     const quick = [['Heute', isoDay()], ['Morgen', addDays(1)], ['Nächste Woche', nextMonday()], ['Ohne Termin', '']];
     const d = modal(`<form method="dialog"><h3>${isNew ? 'Neue Aufgabe' : 'Aufgabe bearbeiten'}</h3><div class="tprev"></div>
       <label>Bis wann?</label><div class="prow" id="tdQ"></div><input type="date" id="tdD" aria-label="Datum wählen" style="margin-top:8px;width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);color:var(--ink)">
-      <label>Stichwort für die Suche (freiwillig)</label><input type="text" id="tdX" maxlength="120" autocomplete="off">
+      <label>Stichwort für die Suche (freiwillig)</label><div style="display:flex;gap:8px"><input type="text" id="tdX" maxlength="120" autocomplete="off" style="flex:1;min-width:0">${HAS_OCR && !HAS_CLAUDE && (t.ink||[]).some(isInk) ? '<button class="btn" type="button" id="tdRead">Handschrift lesen</button>' : ''}</div>
       <label>Bemerkungen</label><textarea id="tdN" rows="3" maxlength="2000"></textarea>
       <div class="row"><button class="btn primary" value="ok">${isNew ? 'Aufgabe erstellen' : 'Speichern'}</button><button class="btn" value="cancel">Abbrechen</button>${isNew ? '' : '<button class="btn" value="del" style="margin-right:auto">Aufgabe löschen</button>'}</div></form>`);
     d.querySelector('.tprev').append(inkCanvas(t, 320, 90));
@@ -2038,6 +2063,21 @@ function taskDialog(t, isNew){
     d.querySelector('#tdQ').onclick = e => { const b = e.target.closest('[data-v]'); if(b){ due = b.dataset.v; draw(); } };
     inp.onchange = () => { due = inp.value; draw(); };
     draw();
+    const rb = d.querySelector('#tdRead'), tx = d.querySelector('#tdX');
+    if(rb){
+      const ctl = new AbortController(); let touched = false; d.addEventListener('close', () => { if(rb.disabled) ctl.abort(); });
+      d.querySelector('#tdQ').addEventListener('click', () => touched = true); inp.addEventListener('change', () => touched = true);
+      const read = async () => {
+        const before = tx.value; rb.disabled = true; rb.textContent = settings.ocrUsed ? 'Wird gelesen …' : 'Wird geladen …';
+        try {
+          const text = (await readInk(t.ink, {signal:ctl.signal})).replace(/\s+/g, ' ').trim();
+          if(!text) toast('Hier wurde keine Schrift erkannt.');
+          else { if(tx.value===before) tx.value = text.slice(0,120); const day = dueFromText(text); if(day && !due && !touched){ due = day; draw(); } }
+        } catch(e){ ocrError(e); }
+        rb.disabled = false; rb.textContent = 'Handschrift lesen';
+      };
+      rb.onclick = read; if(isNew && settings.ocrUsed && !tx.value) read();
+    }
     d.addEventListener('close', () => res(d.returnValue==='ok' ? {due:due||null, text:d.querySelector('#tdX').value.trim(), note:d.querySelector('#tdN').value.trim()} : d.returnValue==='del' ? 'del' : null));
   });
 }
@@ -2150,7 +2190,126 @@ function newTalk(anchor){
 }
 $('bTalk').onclick = () => { if(popEl){ closePop(); return; } newTalk($('bTalk')); };
 
-/* ---------- Handschrift → Text (Claude) ---------- */
+/* ---------- Handschrift → Text auf dem Gerät (Gratis-Modell, Deutsch) ----------
+   Modell, Laufzeit und Wörterbuch (ocr-*.*) werden erst beim ersten Gebrauch geladen und bleiben danach offline verfügbar. */
+const HAS_OCR = HAS_CLAUDE || (!!window.NOTIZBLOCK_PWA && 'Worker' in window && 'WebAssembly' in window);
+const isInk = s => s.tool!=='text' && s.tool!=='highlighter' && s.pts.length>=3;
+const strokeBox = s => { let x0=1e9, y0=1e9, x1=-1e9, y1=-1e9; for(let i=0;i<s.pts.length;i+=3){ const x = s.pts[i], y = s.pts[i+1]; if(x<x0) x0 = x; if(x>x1) x1 = x; if(y<y0) y0 = y; if(y>y1) y1 = y; } return {s, x0, y0, x1, y1, w:x1-x0, h:y1-y0, cx:(x0+x1)/2, cy:(y0+y1)/2}; };
+/* Striche zu Schreibzeilen ordnen; Unterstreichungen, Rahmen und grosse Zeichnungen bleiben draussen */
+function inkLines(strokes){
+  let all = strokes.filter(isInk).map(strokeBox); if(!all.length) return [];
+  const hs = all.filter(b=>b.h>5).map(b=>b.h).sort((a,b)=>a-b), med = hs.length ? hs[hs.length>>1] : 14;
+  const body = clamp(hs.length ? hs[Math.floor(hs.length*.7)] : 20, 12, Math.max(12, med*2.2));   // übliche Höhe eines Buchstabens oder Wortes
+  all = all.filter(b => !(b.w>body*4 && b.h<Math.max(6, b.w*.09)) && !(b.h>body*4.5));
+  if(!all.length) return [];
+  // Hauptneigung der Seite und Zeilenmitten aus der Tintenverteilung bestimmen
+  const pts = []; let mx = 0;
+  for(const b of all){ const p = b.s.pts, step = Math.max(3, Math.floor(p.length/3/40)*3); for(let i=step;i<p.length;i+=step){ const l = Math.hypot(p[i]-p[i-step], p[i+1]-p[i+1-step]); if(l){ pts.push([(p[i]+p[i-step])/2, (p[i+1]+p[i+1-step])/2, l, b]); mx += p[i]; } } }
+  mx /= pts.length || 1; const wide = Math.max(...all.map(b=>b.x1))-Math.min(...all.map(b=>b.x0));
+  const hist = (t, bin) => { const o = new Map(); for(const [x,y,l] of pts){ const k = Math.round((y-t*(x-mx))/bin); o.set(k, (o.get(k)||0)+l); } return o; };
+  let tilt = 0, top = -1; if(wide>body*7) for(let t=-.1;t<=.1001;t+=.01){ let e = 0; for(const v of hist(t, body/4).values()) e += v*v; e *= 1-Math.abs(t)*.6; if(e>top){ top = e; tilt = t; } }
+  const bin = body/8, h = hist(tilt, bin), lo = Math.min(...h.keys())-12, hi = Math.max(...h.keys())+12, sig = body*.38/bin, prof = [];
+  for(let k=lo;k<=hi;k++){ let v = 0; for(let j=-14;j<=14;j++) v += (h.get(k+j)||0)*Math.exp(-j*j/2/sig/sig); prof.push(v); }
+  let peaks = []; for(let i=1;i<prof.length-1;i++) if(prof[i]>prof[i-1] && prof[i]>=prof[i+1]) peaks.push({y:(i+lo)*bin, v:prof[i], i});
+  for(let go=true; go;){ go = false;   // Ober- und Unterlängen sind keine eigenen Zeilen
+    const gaps = peaks.slice(1).map((p,i)=>p.y-peaks[i].y).sort((a,b)=>a-b), gap = gaps.length>3 ? gaps[Math.floor(gaps.length*.6)] : body*1.7;
+    for(let i=1;i<peaks.length;i++){ const a = peaks[i-1], b = peaks[i], d = b.y-a.y, m = Math.min(a.v,b.v), M = Math.max(a.v,b.v); let val = 1e18; for(let j=a.i;j<=b.i;j++) val = Math.min(val, prof[j]);
+      if(d<body*.9 || (val>m*.75 && d<body*1.6) || (m<M*.45 && d<Math.min(gap*.78, body*1.9) && val>m*.12)){ peaks.splice(a.v<b.v ? i-1 : i, 1); go = true; break; } }
+  }
+  const lines = peaks.map(() => []), small = [];
+  for(const b of all){
+    if(b.h<body*.35 && b.w<body*.7){ small.push(b); continue; }
+    let y = 0, n = 0; for(const q of pts) if(q[3]===b){ y += (q[1]-tilt*(q[0]-mx))*q[2]; n += q[2]; } y = n ? y/n : b.cy-tilt*(b.cx-mx);
+    let bi = 0; peaks.forEach((p,i) => { if(Math.abs(p.y-y)<Math.abs(peaks[bi].y-y)) bi = i; }); if(peaks.length) lines[bi].push(b);
+  }
+  for(const b of small){   // i-Punkte, Umlaute, Satzzeichen zuletzt
+    let best = null, d = body*2.5;
+    for(const l of lines) if(l.length){ let m = 1e9; for(const o of l){ const gx = Math.max(0, o.x0-b.x1, b.x0-o.x1), above = o.y0-b.y1, below = b.y0-o.y1; m = Math.min(m, gx*.7 + (above>0 ? above : below>0 ? below*1.6 : 0)); } if(m<d){ d = m; best = l; } }
+    if(best) best.push(b);
+  }
+  const mid = l => l.reduce((a,b)=>a+b.cy*Math.max(4,b.w),0) / l.reduce((a,b)=>a+Math.max(4,b.w),0);
+  return lines.filter(l => l.length>1 || l.length && (l[0].w>body*.6 || l[0].h>body*.6)).sort((a,b)=>mid(a)-mid(b)).map(l => ({boxes:l.sort((a,b)=>a.x0-b.x0), body}));
+}
+/* Eine Zeile als Bild, wie es das Modell erwartet: 64 Punkte hoch, schwarz auf weiss, gerade gerichtet */
+function lineImages({boxes, body}){
+  const n = boxes.reduce((a,b)=>a+Math.max(1,b.w),0), mx = boxes.reduce((a,b)=>a+b.cx*Math.max(1,b.w),0)/n, my = boxes.reduce((a,b)=>a+b.cy*Math.max(1,b.w),0)/n;
+  let sxy = 0, sxx = 0; for(const b of boxes){ const w = Math.max(1,b.w); sxy += w*(b.cx-mx)*(b.cy-my); sxx += w*(b.cx-mx)**2; }
+  const wide = boxes[boxes.length-1].x1-boxes[0].x0 > body*7, a = wide && sxx ? -Math.atan(clamp(sxy/sxx, -.3, .3)) : 0, ca = Math.cos(a), sa = Math.sin(a);
+  const rows = boxes.map(b => { const p = b.s.pts, o = []; for(let i=0;i<p.length;i+=3){ const x = p[i]-mx, y = p[i+1]-my; o.push([x*ca-y*sa, x*sa+y*ca]); } let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for(const [x,y] of o){ x0 = Math.min(x0,x); x1 = Math.max(x1,x); y0 = Math.min(y0,y); y1 = Math.max(y1,y); } return {o, x0, x1, y0, y1}; }).sort((p,q)=>p.x0-q.x0);
+  const top = Math.min(...rows.map(r=>r.y0)), bot = Math.max(...rows.map(r=>r.y1)), hgt = Math.max(bot-top, body*OCRP.minh), k = (64-2*OCRP.pad)/hgt, my2 = (top+bot)/2;
+  // sehr lange Zeilen an der grössten Lücke teilen
+  const parts = []; const cut = l => { const x0 = l[0].x0, x1 = Math.max(...l.map(r=>r.x1)); if((x1-x0)*k<=980 || l.length<2){ parts.push(l); return; }
+    let end = l[0].x1, bi = 1, bg = -1e9; const c = (x0+x1)/2, half = (x1-x0)/2; for(let i=1;i<l.length;i++){ const g = (l[i].x0-end) - Math.abs(l[i].x0-c)/half*body*1.2; if(g>bg && Math.abs(l[i].x0-c)<half*.8){ bg = g; bi = i; } end = Math.max(end, l[i].x1); } cut(l.slice(0,bi)); cut(l.slice(bi)); };
+  cut(rows);
+  return parts.map(l => {
+    const x0 = l[0].x0, x1 = Math.max(...l.map(r=>r.x1)), w = Math.min(1024, Math.ceil(((x1-x0)*k+2*OCRP.side)/4)*4), c = document.createElement('canvas'); c.width = w; c.height = 64;
+    const ctx = c.getContext('2d', {willReadFrequently:true}); ctx.fillStyle = '#fff'; ctx.fillRect(0,0,w,64); ctx.strokeStyle = ctx.fillStyle = '#000'; ctx.lineCap = ctx.lineJoin = 'round'; ctx.lineWidth = OCRP.pen;
+    const X = x => (x-x0)*k+OCRP.side, Y = y => (y-my2)*k+32;
+    for(const r of l){ ctx.beginPath(); r.o.forEach(([x,y],i) => i ? ctx.lineTo(X(x),Y(y)) : ctx.moveTo(X(x),Y(y))); if(r.o.length===1 || (r.x1-r.x0+r.y1-r.y0)*k<1) ctx.lineTo(X(r.o[0][0])+.1, Y(r.o[0][1])); ctx.stroke(); }
+    const px = ctx.getImageData(0,0,w,64).data, data = new Float32Array(w*64); for(let i=0;i<data.length;i++) data[i] = px[i*4]/255;
+    return {data, width:w};
+  });
+}
+const OCRP = {pad:6, side:8, pen:2.6, minh:1.5};
+let ocrWorker = null, ocrJob = 0;
+const stopOcr = () => { if(ocrWorker){ ocrWorker.terminate(); ocrWorker = null; } };
+/* eigene Wörter (Kunden, Ordner, Aufgaben) nicht zu Wörterbuch-Wörtern verbiegen */
+async function ownWords(){
+  const t = [...notebooks.map(n=>n.name), ...folders.map(f=>f.name), ...templates.map(n=>n.name), ...pages.flatMap(p=>liveTasks(p).map(x=>x.text||''))].join(' ');
+  return [...new Set((t.match(/[A-Za-zÄÖÜäöüß]{3,}/g)||[]).map(w=>w.toLowerCase().replace(/ß/g,'ss')))].slice(0,3000);
+}
+async function readInk(strokes, {onProgress, signal, opt}={}){
+  const groups = inkLines(strokes).map(lineImages); if(!groups.length) return '';
+  const lines = groups.flat(), id = ++ocrJob, extra = await ownWords();
+  if(signal && signal.aborted) throw Object.assign(new Error('cancelled'), {code:'cancelled'});
+  if(!ocrWorker) ocrWorker = new Worker('ocr-worker.mjs', {type:'module'});
+  const w = ocrWorker;
+  const res = await new Promise((ok, no) => {
+    const end = f => v => { w.removeEventListener('message', on); w.removeEventListener('error', bad); f(v); };
+    const on = e => { const m = e.data; if(m.id!==id) return; if(m.progress){ onProgress && onProgress(m.progress/lines.length); return; } m.error ? end(no)(new Error(m.error)) : end(ok)(m.res); };
+    const bad = e => { if(e.preventDefault) e.preventDefault(); stopOcr(); end(no)(new Error('DATEI ocr-worker.mjs')); };
+    w.addEventListener('message', on); w.addEventListener('error', bad);
+    if(signal) signal.addEventListener('abort', () => { stopOcr(); end(no)(Object.assign(new Error('cancelled'), {code:'cancelled'})); }, {once:true});
+    w.postMessage({id, lines, extra, opt:{dict:LANG==='de', ...opt}}, lines.map(l=>l.data.buffer));
+  });
+  if(!settings.ocrUsed){ settings.ocrUsed = 1; saveSettings(); }
+  let i = 0; return groups.map(g => g.map(() => res[i++].text.trim()).join(' ')).filter(Boolean).join('\n').replace(/ß/g,'ss');
+}
+function ocrError(e){
+  if(e && e.code==='cancelled') return;
+  const m = String(e && e.message || '');
+  toast(m.startsWith('DATEI') ? (navigator.onLine ? 'Dateien der Texterkennung fehlen auf dem Server. Bitte alle Dateien aus dem Update hochladen.' : 'Für die erste Texterkennung braucht es einmal Internet.') : 'Texterkennung fehlgeschlagen. Bitte nochmals versuchen.', 6000);
+}
+/* Erkannter Seitentext für die Suche: bleibt auf diesem Gerät */
+const inkSig = p => { const s = (p.strokes||[]).filter(isInk); let h = s.length; for(const x of s){ const k = x.id+Math.round(x.pts[0])+Math.round(x.pts[1]); for(let i=0;i<k.length;i++) h = (h*31+k.charCodeAt(i))|0; } return s.length ? String(h) : ''; };
+const ocrTexts = async () => new Map((await DB.all('meta')).filter(m=>String(m.id).startsWith('ocr:')).map(m=>[m.id.slice(4), m]));
+const saveOcr = (p, text) => { searchIdx = null; return DB.put('meta', {id:'ocr:'+p.id, sig:inkSig(p), text}); };
+async function pendingInk(){ const have = await ocrTexts(); return (await DB.all('pages')).filter(p => { const s = inkSig(p); return s && (!have.has(p.id) || have.get(p.id).sig!==s); }); }
+async function makeSearchable(){
+  flushAll(); const list = await pendingInk(); if(!list.length) return;
+  const ctl = new AbortController(), b = busyCancel(settings.ocrUsed ? 'Handschrift wird gelesen …' : 'Texterkennung wird geladen (einmalig rund 25 MB) …', () => ctl.abort());
+  let n = 0;
+  try { for(const p of list){ await saveOcr(p, await readInk(p.strokes, {signal:ctl.signal})); n++; b.set(`Handschrift wird gelesen: Seite ${n} von ${list.length} …`, n/list.length); } }
+  catch(e){ ocrError(e); }
+  finally { b.close(); }
+  if(n) toast(n===list.length ? 'Handschrift ist jetzt durchsuchbar' : `${n} von ${list.length} Seiten gelesen. Der Rest folgt beim nächsten Mal.`, 4000);
+  renderLib();
+}
+/* Termin aus dem erkannten Text vorschlagen: heute, morgen, übermorgen, Wochentage, 24.12. */
+function dueFromText(text){
+  const t = norm(text), has = w => new RegExp('(^|[^a-z])(' + w + ')([^a-z]|$)').test(t);
+  let m = t.match(/(^|[^\d.])(\d{1,2})\s?\.\s?(\d{1,2})\s?\.\s?(\d{4}|\d{2})?(?!\d)/);
+  if(m){ const d = +m[2], mo = +m[3], now = new Date(); let y = m[4] ? (+m[4]<100 ? 2000+ +m[4] : +m[4]) : now.getFullYear(); let x = new Date(y, mo-1, d);
+    if(x.getMonth()===mo-1 && x.getDate()===d){ if(!m[4] && isoDay(x)<isoDay()) x = new Date(y+1, mo-1, d); return isoDay(x); } }
+  if(has('ubermorgen')) return addDays(2);
+  if(has('nachste woche|nachster woche')) return nextMonday();
+  if(has('morgen') && !has('am morgen|guten morgen')) return addDays(1);
+  if(has('heute')) return isoDay();
+  const i = ['sonntag','montag','dienstag','mittwoch','donnerstag','freitag','samstag'].findIndex(x => has(x));
+  return i<0 ? '' : addDays(((i-new Date().getDay()+7)%7) || 7);
+}
+
+/* ---------- Handschrift → Text (in der Claude-App über Claude) ---------- */
 function busyCancel(text, onCancel){
   const b = busy(text);
   const box = document.querySelector('.busy div');
@@ -2176,7 +2335,14 @@ Transkribiere die Handschrift wortgetreu in normalen Text:
 - Unleserliche Wörter als [?].
 - Zeichnungen oder Formen ignorieren.
 Antworte ausschliesslich mit dem transkribierten Text, ohne Einleitung oder Kommentar.`;
-async function transcribe(blob){
+async function transcribe(ink){
+  if(!HAS_CLAUDE){
+    const ctl = new AbortController(), b = busyCancel(settings.ocrUsed ? 'Handschrift wird gelesen …' : 'Texterkennung wird geladen (einmalig rund 25 MB) …', () => ctl.abort());
+    try { const t = await readInk(ink, {signal:ctl.signal, onProgress:f => b.set('Handschrift wird gelesen …', f)}); if(!t) toast('Hier wurde keine Schrift erkannt.'); return t || null; }
+    catch(e){ ocrError(e); return null; }
+    finally { b.close(); }
+  }
+  const blob = await inkImage(ink);
   let sample = null;
   try { sample = window.claude && window.claude.use ? await window.claude.use('sample') : null; } catch(e){}
   if(!sample){ toast('Die Texterkennung ist nur in der Claude-App verfügbar.', 4000); return null; }
@@ -2208,7 +2374,7 @@ async function convertSelection(){
   if(!sel) return;
   const pg = sel.pg, all = selStrokes(), ink = all.filter(s => s.tool!=='text' && s.tool!=='highlighter');
   if(!ink.length) return;
-  const text = await transcribe(await inkImage(ink)); if(text==null) return;
+  const text = await transcribe(ink); if(text==null) return;
   const final = await textDialog('Erkannter Text', text, 'Handschrift ersetzen'); if(final==null || !final.trim()) return;
   const bb = bboxOf(ink), lines = Math.max(1, final.split('\n').length);
   const size = Math.round(clamp((bb.y1-bb.y0)/lines*.55, 16, 46));
@@ -2230,7 +2396,8 @@ async function editTextSelection(){
 async function transcribePage(pg){
   const ink = pg.strokes.filter(s => s.tool!=='text' && s.tool!=='highlighter');
   if(!ink.length){ toast('Auf dieser Seite gibt es keine Handschrift.'); return; }
-  const text = await transcribe(await inkImage(ink)); if(text==null) return;
+  const text = await transcribe(ink); if(text==null) return;
+  if(!HAS_CLAUDE) await saveOcr(pg, text);
   await textDialog('Text dieser Seite', text);
 }
 
@@ -2567,7 +2734,7 @@ const CFG = window.NOTIZBLOCK_CONFIG || {};
 const IS_PWA = !!window.NOTIZBLOCK_PWA;
 const SYNC_ON = !!(CFG.clientId && window.msal);
 const SCOPES = ['Files.ReadWrite', 'User.Read'];
-var APP_VERSION = '2027-02-f';
+var APP_VERSION = '2027-02-h';
 const ROOT = '/me/drive/root:/' + (CFG.folder || 'Apps/Notizblock');
 let msalApp = null, account = null, syncState = 'off', syncBusy = false, syncAgain = false, syncTimer = 0, lastSyncAt = 0, syncErr = '', metaCache = null;
 const hashId = s => { let h = 5381; for(const c of String(s)) h = ((h<<5)+h+c.charCodeAt(0))|0; return (h>>>0).toString(36); };

@@ -6,10 +6,10 @@
 <title>Digital Notepad</title>
 <meta name="claude:search" content="Digital Notepad: handschriftliche Notiz-App im Stil eines digitalen Notizblocks. Man legt Notizbücher an, importiert PDFs als wiederverwendbare Vorlagen (z. B. Checklisten) und schreibt mit Füller, Kugelschreiber, Bleistift, Filzstift oder Textmarker auf Seiten mit Vorlagen wie liniert, kariert, gepunktet, Cornell oder Wochenplaner. Mit Formerkennung, Handschrift-zu-Text, Lasso zum Markieren und Verschieben, Radierer, Rückgängig, Zoom und Handballen-Erkennung für Apple Pencil, Surface Pen und Android-Stifte. Ähnlich wie Noteshelf oder GoodNotes.">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=tinte">
-<link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png?v=tinte">
-<link rel="shortcut icon" href="favicon.ico?v=tinte">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=tinte">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=tinte2">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png?v=tinte2">
+<link rel="shortcut icon" href="favicon.ico?v=tinte2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=tinte2">
 <script>window.NOTIZBLOCK_PWA = true; window.NOTIZBLOCK_PDFJS = 'vendor/';</script>
 <script src="config.js"></script>
 <script src="vendor/msal-browser.min.js"></script>
@@ -2552,7 +2552,7 @@ const CFG = window.NOTIZBLOCK_CONFIG || {};
 const IS_PWA = !!window.NOTIZBLOCK_PWA;
 const SYNC_ON = !!(CFG.clientId && window.msal);
 const SCOPES = ['Files.ReadWrite', 'User.Read'];
-var APP_VERSION = '2027-02-a';
+var APP_VERSION = '2027-02-b';
 const ROOT = '/me/drive/root:/' + (CFG.folder || 'Apps/Notizblock');
 let msalApp = null, account = null, syncState = 'off', syncBusy = false, syncAgain = false, syncTimer = 0, lastSyncAt = 0, syncErr = '', metaCache = null;
 const hashId = s => { let h = 5381; for(const c of String(s)) h = ((h<<5)+h+c.charCodeAt(0))|0; return (h>>>0).toString(36); };

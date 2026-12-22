@@ -49,6 +49,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .acct + .modebtn{margin-top:10px}
 .aname{font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis}
 .aname small{display:block;font-weight:400;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis}
+.appver{font-size:11.5px;color:var(--muted);opacity:.75;text-align:right;margin:4px 2px 0}
 .astate{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
 .astate i,.sdot{width:9px;height:9px;border-radius:50%;background:#9aa0a6;flex:none}
 .s-ok i,.sdot.s-ok{background:#22c55e}.s-busy i,.sdot.s-busy{background:#3b82f6}.s-error i,.sdot.s-error{background:#ef4444}.s-offline i,.sdot.s-offline{background:#9aa0a6}
@@ -157,6 +158,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
     <div class="acct" id="acct" hidden></div>
     <button class="modebtn" id="bModeSide"></button>
     <div class="langrow"><span>Sprache</span><div class="seg langseg" id="langSeg"></div></div>
+    <div class="appver" id="appVer" translate="no"></div>
     <div class="sfoot">© Rocco Lauria 2027</div>
   </aside>
   <div id="scrim"></div>
@@ -589,6 +591,8 @@ const L3 = l => ({en:0, fr:1, it:2})[l];
 const W = (de, lang) => { const e = D[de]; return e ? e[L3(lang)] : de; };
 // Muster für Texte mit Namen und Zahlen
 const P = [
+ [/^«(.+)» aus OneDrive übernommen$/, (l,a) => [`«${a}» taken over from OneDrive`,`«${a}» repris depuis OneDrive`,`«${a}» importato da OneDrive`][L3(l)]],
+ [/^«(.+)» aus OneDrive als Vorlage übernommen$/, (l,a) => [`«${a}» added from OneDrive as template`,`«${a}» ajouté depuis OneDrive comme modèle`,`«${a}» aggiunto da OneDrive come modello`][L3(l)]],
  [/^Ablage läuft: (\d+) von (\d+) …$/, (l,a,b) => [`Saving: ${a} of ${b} …`,`Enregistrement : ${a} sur ${b} …`,`Salvataggio: ${a} di ${b} …`][L3(l)]],
  [/^Backup & Dateien abgelegt um (.+) \((\d+) ausstehend, wird gerade bearbeitet\)$/, (l,a,b) => [`Backup & files saved at ${a} (${b} pending, being edited)`,`Sauvegarde et fichiers enregistrés à ${a} (${b} en attente, en cours de modification)`,`Backup e file salvati alle ${a} (${b} in attesa, in modifica)`][L3(l)]],
  [/^Backup & Dateien abgelegt um (.+)$/, (l,a) => [`Backup & files saved at ${a}`,`Sauvegarde et fichiers enregistrés à ${a}`,`Backup e file salvati alle ${a}`][L3(l)]],
@@ -1326,13 +1330,17 @@ function bookMenu(anchor, id){
       await DB.del('notebooks', n.id); await gcAssets(); await loadLib(); renderLib(); });
   });
 }
+async function templateFromPdf(f, name, extra){
+  const list = await pdfToPages(f); if(!list || !list.length){ await gcAssets(); return null; }
+  const now = Date.now(), n = Object.assign({id:uid(), kind:'template', locked:true, name, color:'#ffffff', template:'blank', paper:'#ffffff', pageOrder:[], folderId:null, thumb:list[0].asset, created:now, updated:now}, extra||{});
+  for(const x of list){ const pg = newPage({notebookId:n.id, bg:x.asset, h:x.h, pdfText:x.text||''}); await DB.put('pages', pg); n.pageOrder.push(pg.id); }
+  await putMeta('notebooks', n);
+  return n;
+}
 async function addTemplate(){
   const f = await pickPdf(); if(!f) return;
   const name = await askText('Name der Vorlage', f.name.replace(/\.pdf$/i,''), 'Weiter'); if(name===null) return;
-  const list = await pdfToPages(f); if(!list || !list.length){ await gcAssets(); return; }
-  const now = Date.now(), n = {id:uid(), kind:'template', locked:true, name, color:'#ffffff', template:'blank', paper:'#ffffff', pageOrder:[], folderId:null, thumb:list[0].asset, created:now, updated:now};
-  for(const x of list){ const pg = newPage({notebookId:n.id, bg:x.asset, h:x.h, pdfText:x.text||''}); await DB.put('pages', pg); n.pageOrder.push(pg.id); }
-  await putMeta('notebooks', n);
+  if(!(await templateFromPdf(f, name))) return;
   toast(`Vorlage «${name}» gespeichert (Original, schreibgeschützt)`);
   libView = {type:'templates', id:null}; await loadLib(); renderLib();
 }
@@ -2211,7 +2219,7 @@ const CFG = window.NOTIZBLOCK_CONFIG || {};
 const IS_PWA = !!window.NOTIZBLOCK_PWA;
 const SYNC_ON = !!(CFG.clientId && window.msal);
 const SCOPES = ['Files.ReadWrite', 'User.Read'];
-var APP_VERSION = '2027-01-t';
+var APP_VERSION = '2027-01-u';
 const ROOT = '/me/drive/root:/' + (CFG.folder || 'Apps/Notizblock');
 let msalApp = null, account = null, syncState = 'off', syncBusy = false, syncAgain = false, syncTimer = 0, lastSyncAt = 0, syncErr = '', metaCache = null;
 const hashId = s => { let h = 5381; for(const c of String(s)) h = ((h<<5)+h+c.charCodeAt(0))|0; return (h>>>0).toString(36); };
@@ -2396,6 +2404,65 @@ const pdfOn = () => settings.pdfCopy !== false;
 const filesKey = () => 'nb-files-' + hashId(account.homeAccountId);
 const BACKUP_KEEP = 14;
 var forceFiles = false, pdfBusy = false, filesStatus = {at:0, err:''};
+/* Dokumente, die du selbst in OneDrive unter Files/ ablegst, erscheinen in der App:
+   - PDF aus Digital Notepad / JSON aus Digital Notepad: als bearbeitbares Notizbuch bzw. Vorlage (nur wenn es noch nicht existiert)
+   - anderes PDF: als PDF-Vorlage (Original bleibt in OneDrive unverändert)
+   - Word, Excel, Bilder usw.: werden ignoriert */
+async function listTree(path, rel, depth, out){
+  let r = await g(`${path}:/children?$top=999`);
+  if(r.status===404) return out;
+  if(!r.ok) throw new Error('Liste ' + r.status);
+  let j = await r.json();
+  for(;;){
+    for(const it of j.value){
+      const sub = rel ? rel + '/' + it.name : it.name;
+      if(it.folder){ if(depth < 6) await listTree(path + '/' + encodeURIComponent(it.name), sub, depth+1, out); }
+      else out.push({id:it.id, eTag:it.eTag, name:it.name, rel:sub, url:it['@microsoft.graph.downloadUrl']});
+    }
+    if(!j['@odata.nextLink']) break;
+    const t = await token(); j = await (await fetch(j['@odata.nextLink'], {headers:{Authorization:'Bearer ' + t}})).json();
+  }
+  return out;
+}
+async function scanFiles(st, save, all){
+  st.seen = st.seen || {}; st.foreign = st.foreign || {};
+  const files = await listTree(ROOT + '/Files', '', 0, []);
+  const mine = new Set(Object.values(st.nb||{}).map(e => decodeURIComponent(e.path).toLowerCase()));
+  const have = new Set(all.map(n=>n.id)), fromItem = new Set(all.map(n=>n.srcItem).filter(Boolean));
+  const dead = (await getMeta()).tomb.nb || {};
+  let added = 0;
+  for(const f of files){
+    const base = f.rel.replace(/\.(pdf|json)$/i, ''), ext = (f.name.match(/\.([a-z0-9]+)$/i)||[])[1]?.toLowerCase();
+    if(ext!=='pdf' && ext!=='json') continue;                     // Word, Excel, Bilder: ignorieren
+    if(mine.has(base.toLowerCase())) continue;                     // von diesem Gerät abgelegt
+    if(st.seen[f.id]===f.eTag || fromItem.has(f.id)) continue;     // schon geprüft bzw. schon übernommen
+    const buf = await (await fetch(f.url)).arrayBuffer();
+    let data = null;
+    try { data = ext==='pdf' ? await pdfNotebookData(buf) : JSON.parse(new TextDecoder().decode(buf)); } catch(e){ data = null; }
+    if(data && data.app!=='notizblock') data = null;
+    if(data){
+      // Datei aus Digital Notepad: nur Notizbücher übernehmen, die es (noch) nicht gibt und die nicht gelöscht wurden
+      const ids = new Set(data.notebooks.filter(n => !have.has(n.id) && !dead[n.id]).map(n=>n.id));
+      if(ids.size){
+        const parts = f.rel.split('/').slice(0, -1);
+        if(parts[0]==='Notizbücher') parts.shift(); else parts.length = 0;
+        let fid = null; const fl = await DB.all('folders');
+        for(const nm of parts){ const hit = fl.find(x => (x.parentId||null)===fid && safeName(x.name).toLowerCase()===nm.toLowerCase()); if(!hit){ fid = null; break; } fid = hit.id; }
+        const books = data.notebooks.filter(n => ids.has(n.id)).map(n => ({...n, folderId: n.kind==='template' ? null : fid}));
+        const used = new Set(data.pages.filter(p => ids.has(p.notebookId)).map(p=>p.bg).filter(Boolean)); books.forEach(n => n.thumb && used.add(n.thumb));
+        for(const a of data.assets||[]) if(used.has(a.id)) await DB.put('assets', {id:a.id, w:a.w, h:a.h, blob:dataUrlToBlob(a.data)});
+        for(const p of data.pages) if(ids.has(p.notebookId)) await DB.put('pages', p);
+        for(const n of books){ await putMeta('notebooks', n); have.add(n.id); added++; toast(`«${n.name}» aus OneDrive übernommen`); }
+      }
+    } else if(ext==='pdf'){
+      // fremdes PDF: als Vorlage übernehmen; das Original in OneDrive bleibt unangetastet
+      const n = await templateFromPdf(new Blob([buf], {type:'application/pdf'}), f.name.replace(/\.pdf$/i, ''), {srcItem:f.id});
+      if(n){ fromItem.add(f.id); st.foreign[f.id] = base; added++; toast(`«${n.name}» aus OneDrive als Vorlage übernommen`); }
+    }
+    st.seen[f.id] = f.eTag; save();
+  }
+  if(added){ searchIdx = null; if(!$('library').hidden){ await loadLib(); renderLib(); } }
+}
 async function syncPdfs(force){
   if(!pdfOn() || !account || pdfBusy) return;
   pdfBusy = true; renderAcct();
@@ -2408,6 +2475,10 @@ async function syncPdfs(force){
     st.nb = st.nb || {};
     const save = () => { try { localStorage.setItem(filesKey(), JSON.stringify(st)); } catch(e){} };
     const enc = new TextEncoder();
+
+    // 0) Eigene Dokumente aus «Files» übernehmen (alle 5 Minuten oder bei «Jetzt synchronisieren»)
+    if(force===true || Date.now() - (st.scanAt||0) > 5*60000) try { await scanFiles(st, save, await DB.all('notebooks')); st.scanAt = Date.now(); save(); }
+    catch(e){ console.error('Files einlesen', e); errs.push('Einlesen: ' + (e.message || e)); }
 
     // 1) Backup: einmal pro Tag, wenn sich seit dem letzten Backup etwas geändert hat
     const today = new Date().toLocaleDateString('sv-SE');   // lokales Datum JJJJ-MM-TT
@@ -2424,7 +2495,7 @@ async function syncPdfs(force){
     const books = all, fl = await DB.all('folders');
     const fById = new Map(fl.map(f=>[f.id,f]));
     const seg = x => encodeURIComponent(safeName(x));
-    const used = new Set();
+    const used = new Set(Object.values(st.foreign||{}).map(x => x.toLowerCase()));   // Originaldateien nie überschreiben
     const pathFor = n => {   // ohne Endung, relativ zu Files/
       const tpl = n.kind==='template', parts = [encodeURIComponent(tpl ? 'Vorlagen' : 'Notizbücher')]; let f = tpl ? null : fById.get(n.folderId), k = 0;
       while(f && k++<50){ parts.splice(1, 0, seg(f.name)); f = fById.get(f.parentId); }
@@ -2506,7 +2577,6 @@ function renderAcct(){
   box.innerHTML = `<div class="aname" translate="no">${esc(account.name || account.username)}<small>${esc(account.username)}</small></div>
     <div class="astate s-${syncState}"><i></i>${esc(syncLabel())}</div>
     ${pdfOn() ? `<div class="astate ${filesStatus.err ? 's-error' : (filesStatus.at ? 's-ok' : '')}"><i></i>${filesStatus.err ? 'Ablage-Fehler: ' + esc(filesStatus.err) : (pdfBusy ? (filesStatus.total ? `Ablage läuft: ${Math.min(filesStatus.done+1, filesStatus.total)} von ${filesStatus.total} …` : 'Backup &amp; Dateien werden abgelegt …') : (filesStatus.at ? 'Backup &amp; Dateien abgelegt um ' + new Date(filesStatus.at).toLocaleTimeString(LOCALE[LANG],{hour:'2-digit',minute:'2-digit'}) + (filesStatus.waiting ? ` (${filesStatus.waiting} ausstehend, wird gerade bearbeitet)` : '') : 'Backup &amp; Dateien: ausstehend'))}</div>` : ''}
-    <div class="astate" translate="no" style="opacity:.7">Version ${APP_VERSION}</div>
     <div class="arow"><button class="btn" id="aSync">Jetzt synchronisieren</button><button class="btn" id="aMenu" aria-label="Konto">⋯</button></div>`;
   $('aSync').onclick = () => { forceFiles = true; syncNow(); };
   $('aMenu').onclick = () => openPop($('aMenu'), `<div class="prow" style="flex-direction:column;align-items:stretch">${others.map(a=>`<button class="btn" data-acc="${esc(a.homeAccountId)}">Wechseln zu ${esc(a.username)}</button>`).join('')}<button class="btn" id="aPdf">${pdfOn() ? 'Backup &amp; Dateien in OneDrive: an' : 'Backup &amp; Dateien in OneDrive: aus'}</button><button class="btn" id="aAdd">Weiteres Konto hinzufügen</button><button class="btn danger" id="aOut">Abmelden</button></div>`, p => {
@@ -2545,6 +2615,7 @@ applyMode(document.documentElement.dataset.mode==='dark' ? 'dark' : 'light');
 
 /* ---------- Start ---------- */
 (async () => {
+  $('appVer').textContent = 'Version ' + APP_VERSION;
   document.documentElement.lang = LANG; renderLangPicker(); trNode(document.body);
   updateToolbar();
   await syncInit();

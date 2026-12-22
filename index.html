@@ -2306,9 +2306,7 @@ function snapLive(){
 
 /* ---------- Stifteingabe ---------- */
 const live = document.createElement('canvas');
-let liveCtx = null;
-try { liveCtx = live.getContext('2d', {desynchronized:true}); } catch(e){}
-if(!liveCtx) liveCtx = live.getContext('2d');
+const liveCtx = live.getContext('2d');   // ohne desynchronized: diese Fläche wird auf manchen Geräten beim Schreiben schwarz statt durchsichtig
 
 function toPage(ev, rect, pg){ return [(ev.clientX - rect.left)/rect.width*PAGE_W, (ev.clientY - rect.top)/rect.height*pgH(pg)]; }
 function pressureOf(ev){ return ev.pointerType==='pen' ? (ev.pressure > 0 ? Math.max(ev.pressure, .06) : .5) : .5; }
@@ -2552,7 +2550,7 @@ const CFG = window.NOTIZBLOCK_CONFIG || {};
 const IS_PWA = !!window.NOTIZBLOCK_PWA;
 const SYNC_ON = !!(CFG.clientId && window.msal);
 const SCOPES = ['Files.ReadWrite', 'User.Read'];
-var APP_VERSION = '2027-02-c';
+var APP_VERSION = '2027-02-d';
 const ROOT = '/me/drive/root:/' + (CFG.folder || 'Apps/Notizblock');
 let msalApp = null, account = null, syncState = 'off', syncBusy = false, syncAgain = false, syncTimer = 0, lastSyncAt = 0, syncErr = '', metaCache = null;
 const hashId = s => { let h = 5381; for(const c of String(s)) h = ((h<<5)+h+c.charCodeAt(0))|0; return (h>>>0).toString(36); };

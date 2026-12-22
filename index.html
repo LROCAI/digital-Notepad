@@ -431,6 +431,8 @@ const D = {
 'Ersetzen':['Replace','Remplacer','Sostituisci'],
 'Import fehlgeschlagen.':['Import failed.','Échec de l’importation.','Importazione non riuscita.'],
 'Dieses PDF enthält keine Notizbuch-Daten. Importieren lassen sich PDFs, die mit Digital Notepad erstellt wurden.':['This PDF contains no notebook data. Only PDFs created with Digital Notepad can be imported.','Ce PDF ne contient pas de données de carnet. Seuls les PDF créés avec Digital Notepad peuvent être importés.','Questo PDF non contiene dati del quaderno. Si possono importare solo PDF creati con Digital Notepad.'],
+'Backup & Dateien werden abgelegt …':['Saving backup & files …','Enregistrement de la sauvegarde et des fichiers …','Salvataggio backup e file …'],
+'Backup & Dateien: ausstehend':['Backup & files: pending','Sauvegarde et fichiers : en attente','Backup e file: in attesa'],
 'Datei gespeichert':['File saved','Fichier enregistré','File salvato'],
 'Dieses Notizbuch ist leer.':['This notebook is empty.','Ce carnet est vide.','Questo quaderno è vuoto.'],
 '» teilen':['» – share','» – partager','» – condividi'],
@@ -587,6 +589,8 @@ const L3 = l => ({en:0, fr:1, it:2})[l];
 const W = (de, lang) => { const e = D[de]; return e ? e[L3(lang)] : de; };
 // Muster für Texte mit Namen und Zahlen
 const P = [
+ [/^Backup & Dateien abgelegt um (.+)$/, (l,a) => [`Backup & files saved at ${a}`,`Sauvegarde et fichiers enregistrés à ${a}`,`Backup e file salvati alle ${a}`][L3(l)]],
+ [/^Ablage-Fehler: (.+)$/, (l,a) => [`Saving error: ${a}`,`Erreur d’enregistrement : ${a}`,`Errore di salvataggio: ${a}`][L3(l)]],
  [/^«(.+)» importiert$/, (l,a) => [`«${a}» imported`,`«${a}» importé`,`«${a}» importato`][L3(l)]],
  [/^«(.+)» gibt es in der App bereits\. Ersetzen überschreibt es mit dem Stand aus dem PDF\.$/, (l,a) => [`«${a}» already exists in the app. Replace overwrites it with the version from the PDF.`,`«${a}» existe déjà dans l’app. Remplacer l’écrase avec la version du PDF.`,`«${a}» esiste già nell’app. Sostituisci lo sovrascrive con la versione del PDF.`][L3(l)]],
  [/^Seite (\d+) \/ (\d+)$/, (l,a,b) => `${W('Seite',l)} ${a} / ${b}`],
@@ -2205,6 +2209,7 @@ const CFG = window.NOTIZBLOCK_CONFIG || {};
 const IS_PWA = !!window.NOTIZBLOCK_PWA;
 const SYNC_ON = !!(CFG.clientId && window.msal);
 const SCOPES = ['Files.ReadWrite', 'User.Read'];
+var APP_VERSION = '2027-01-q';
 const ROOT = '/me/drive/root:/' + (CFG.folder || 'Apps/Notizblock');
 let msalApp = null, account = null, syncState = 'off', syncBusy = false, syncAgain = false, syncTimer = 0, lastSyncAt = 0, syncErr = '', metaCache = null;
 const hashId = s => { let h = 5381; for(const c of String(s)) h = ((h<<5)+h+c.charCodeAt(0))|0; return (h>>>0).toString(36); };
@@ -2250,7 +2255,21 @@ async function listChildren(path){
   }
   return out;
 }
+const SIMPLE_MAX = 4*1024*1024, CHUNK = 320*1024*12;   // grössere Dateien per Upload-Sitzung
+async function putLarge(path, body){
+  const r = await g(`${path}:/createUploadSession`, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({item:{'@microsoft.graph.conflictBehavior':'replace'}})});
+  if(!r.ok) throw new Error('Upload-Sitzung ' + r.status);
+  const url = (await r.json()).uploadUrl, n = body.length;
+  let last = null;
+  for(let o=0; o<n; o+=CHUNK){
+    const part = body.subarray(o, Math.min(n, o+CHUNK));
+    last = await fetch(url, {method:'PUT', body:part, headers:{'Content-Range':`bytes ${o}-${o+part.length-1}/${n}`}});
+    if(!last.ok) throw new Error('Upload ' + last.status);
+  }
+  return (await last.json()).eTag;
+}
 async function putFile(path, body, type, ifMatch){
+  if(!ifMatch && typeof body!=='string' && body.length > SIMPLE_MAX) return putLarge(path, body);
   const h = {'Content-Type':type}; if(ifMatch) h['If-Match'] = ifMatch;
   const r = await g(`${path}:/content`, {method:'PUT', body, headers:h});
   if(r.status===412) return null;
@@ -2362,7 +2381,8 @@ async function syncNow(){
     flushAll(); if(nb) await DB.put('notebooks', nb);
     for(let i=0; i<3; i++) if(await syncOnce()) break;
     lastSyncAt = Date.now(); syncErr = ''; setSync('ok');
-    syncPdfs().catch(e => console.warn('PDF-Kopie', e));
+    const ff = forceFiles; forceFiles = false;
+    syncPdfs(ff).catch(e => { filesStatus = {at:Date.now(), err:e.message || String(e)}; renderAcct(); });
   } catch(e){ console.error(e); syncErr = e.message || String(e); setSync(navigator.onLine ? 'error' : 'offline'); }
   finally { syncBusy = false; if(syncAgain){ syncAgain = false; scheduleSync(800); } }
 }
@@ -2372,10 +2392,11 @@ async function syncNow(){
 const pdfOn = () => settings.pdfCopy !== false;
 const filesKey = () => 'nb-files-' + hashId(account.homeAccountId);
 const BACKUP_KEEP = 14;
-let pdfBusy = false;
-async function syncPdfs(){
+var forceFiles = false, pdfBusy = false, filesStatus = {at:0, err:''};
+async function syncPdfs(force){
   if(!pdfOn() || !account || pdfBusy) return;
-  pdfBusy = true;
+  pdfBusy = true; renderAcct();
+  const errs = [];
   try {
     // alte Ablage «PDF/» aus der Vorversion entfernen
     const oldKey = 'nb-pdf-' + hashId(account.homeAccountId);
@@ -2388,13 +2409,13 @@ async function syncPdfs(){
     // 1) Backup: einmal pro Tag, wenn sich seit dem letzten Backup etwas geändert hat
     const today = new Date().toLocaleDateString('sv-SE');   // lokales Datum JJJJ-MM-TT
     const all = await DB.all('notebooks'), lastChange = Math.max(0, ...all.map(revOf), ...(await DB.all('folders')).map(revOf));
-    if(st.backupDay!==today && lastChange > (st.backupAt||0)){
+    if(force===true || (st.backupDay!==today && lastChange > (st.backupAt||0))) try {
       const bname = `digital-notepad-sicherung-${today}.json`;
       await putFile(ROOT + '/Backup/' + bname, enc.encode(JSON.stringify(await fullBackupData())), 'application/json');
       st.backupDay = today; st.backupAt = Date.now(); save();
       const list = [...(await listChildren(ROOT + '/Backup')).keys()].filter(n=>/^digital-notepad-sicherung-\d{4}-\d{2}-\d{2}\.json$/.test(n)).sort();
       for(const old of list.slice(0, Math.max(0, list.length - BACKUP_KEEP))) await g(ROOT + '/Backup/' + encodeURIComponent(old), {method:'DELETE'});
-    }
+    } catch(e){ console.error('Backup', e); errs.push('Backup: ' + (e.message || e)); }
 
     // 2) Notizbücher als JSON und PDF
     const books = all.filter(n => n.kind!=='template'), fl = await DB.all('folders');
@@ -2413,7 +2434,7 @@ async function syncPdfs(){
     const ids = new Set(books.map(n=>n.id));
     for(const [id, e] of Object.entries(st.nb)) if(!ids.has(id) && await delBoth(e.path)){ delete st.nb[id]; save(); }
     let done = 0;
-    for(const n of books.sort((a,b)=>revOf(b)-revOf(a))){
+    for(const n of books.sort((a,b)=>revOf(b)-revOf(a))) try {
       const path = pathFor(n), rev = revOf(n), e = st.nb[n.id];
       if(e && e.r===rev && e.path===path) continue;
       if(nb && nb.id===n.id && Date.now() - revOf(nb) < 90000) continue;   // wird gerade beschrieben: später
@@ -2424,8 +2445,9 @@ async function syncPdfs(){
       done++;
       if(e && e.path!==path) await delBoth(e.path);
       st.nb[n.id] = {r:rev, path}; save();
-    }
-  } finally { pdfBusy = false; }
+    } catch(e){ console.error('Notizbuch-Datei', e); errs.push(`«${n.name}»: ` + (e.message || e)); if(errs.length > 3) break; }
+  } catch(e){ errs.push(e.message || String(e)); }
+  finally { pdfBusy = false; filesStatus = {at:Date.now(), err:errs.join(' · ')}; renderAcct(); }
 }
 async function refreshAfterSync(changedPages, books){
   if(nb){
@@ -2472,8 +2494,10 @@ function renderAcct(){
   const others = msalApp.getAllAccounts().filter(a=>a.homeAccountId!==account.homeAccountId);
   box.innerHTML = `<div class="aname" translate="no">${esc(account.name || account.username)}<small>${esc(account.username)}</small></div>
     <div class="astate s-${syncState}"><i></i>${esc(syncLabel())}</div>
+    ${pdfOn() ? `<div class="astate ${filesStatus.err ? 's-error' : (filesStatus.at ? 's-ok' : '')}"><i></i>${filesStatus.err ? 'Ablage-Fehler: ' + esc(filesStatus.err) : (pdfBusy ? 'Backup &amp; Dateien werden abgelegt …' : (filesStatus.at ? 'Backup &amp; Dateien abgelegt um ' + new Date(filesStatus.at).toLocaleTimeString(LOCALE[LANG],{hour:'2-digit',minute:'2-digit'}) : 'Backup &amp; Dateien: ausstehend'))}</div>` : ''}
+    <div class="astate" translate="no" style="opacity:.7">Version ${APP_VERSION}</div>
     <div class="arow"><button class="btn" id="aSync">Jetzt synchronisieren</button><button class="btn" id="aMenu" aria-label="Konto">⋯</button></div>`;
-  $('aSync').onclick = () => syncNow();
+  $('aSync').onclick = () => { forceFiles = true; syncNow(); };
   $('aMenu').onclick = () => openPop($('aMenu'), `<div class="prow" style="flex-direction:column;align-items:stretch">${others.map(a=>`<button class="btn" data-acc="${esc(a.homeAccountId)}">Wechseln zu ${esc(a.username)}</button>`).join('')}<button class="btn" id="aPdf">${pdfOn() ? 'Backup &amp; Dateien in OneDrive: an' : 'Backup &amp; Dateien in OneDrive: aus'}</button><button class="btn" id="aAdd">Weiteres Konto hinzufügen</button><button class="btn danger" id="aOut">Abmelden</button></div>`, p => {
     p.querySelectorAll('[data-acc]').forEach(b => b.onclick = () => { try { localStorage.setItem('nb-account', b.dataset.acc); } catch(e){} flushAll(); location.reload(); });
     p.querySelector('#aAdd').onclick = () => { closePop(); login(true); };

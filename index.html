@@ -422,10 +422,10 @@ const D = {
 'Herunterladen':['Download','Télécharger','Scarica'],
 'Datei übergeben':['File handed over','Fichier transmis','File inviato'],
 'Teilen nicht möglich, die Datei wird heruntergeladen.':['Sharing not possible, downloading the file instead.','Partage impossible, le fichier est téléchargé.','Condivisione non possibile, il file viene scaricato.'],
-'PDF-Kopien in OneDrive: an':['PDF copies in OneDrive: on','Copies PDF dans OneDrive : activé','Copie PDF in OneDrive: attivo'],
-'PDF-Kopien in OneDrive: aus':['PDF copies in OneDrive: off','Copies PDF dans OneDrive : désactivé','Copie PDF in OneDrive: disattivo'],
-'PDF-Kopien werden im OneDrive-Ordner «PDF» abgelegt':['PDF copies are saved in the OneDrive folder «PDF»','Les copies PDF sont enregistrées dans le dossier OneDrive «PDF»','Le copie PDF vengono salvate nella cartella OneDrive «PDF»'],
-'Keine neuen PDF-Kopien mehr':['No more new PDF copies','Plus de nouvelles copies PDF','Nessuna nuova copia PDF'],
+'Backup & Dateien in OneDrive: an':['Backup & files in OneDrive: on','Sauvegarde et fichiers dans OneDrive : activé','Backup e file in OneDrive: attivo'],
+'Backup & Dateien in OneDrive: aus':['Backup & files in OneDrive: off','Sauvegarde et fichiers dans OneDrive : désactivé','Backup e file in OneDrive: disattivo'],
+'Backup und Notizbücher werden in OneDrive abgelegt':['Backup and notebooks are saved to OneDrive','La sauvegarde et les carnets sont enregistrés dans OneDrive','Backup e quaderni vengono salvati in OneDrive'],
+'Keine automatische Ablage mehr in OneDrive':['No more automatic saving to OneDrive','Plus d’enregistrement automatique dans OneDrive','Nessun salvataggio automatico in OneDrive'],
 'Notizbuch ist schon vorhanden':['Notebook already exists','Le carnet existe déjà','Il quaderno esiste già'],
 'Als Kopie importieren':['Import as copy','Importer comme copie','Importa come copia'],
 'Ersetzen':['Replace','Remplacer','Sostituisci'],
@@ -1488,11 +1488,14 @@ function buildPdf(pages, attach){
 /* Sichern / Wiederherstellen (inkl. Ordner und PDF-Seiten) */
 const blobToDataUrl = b => new Promise((res,rej)=>{ const r = new FileReader(); r.onload = ()=>res(r.result); r.onerror = rej; r.readAsDataURL(b); });
 function dataUrlToBlob(u){ const [h,d] = u.split(','), bin = atob(d), a = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i); return new Blob([a], {type:(h.match(/data:([^;]+)/)||[])[1]||'image/jpeg'}); }
-$('bExport').onclick = async () => {
+async function fullBackupData(){
   const assets = [];
   for(const a of await DB.all('assets')) assets.push({id:a.id, w:a.w, h:a.h, data:await blobToDataUrl(a.blob)});
-  const data = {app:'notizblock', version:3, exported:Date.now(), notebooks:await DB.all('notebooks'), pages:await DB.all('pages'), folders:await DB.all('folders'), templates:await DB.all('templates'), assets};
-  const json = JSON.stringify(data);
+  return {app:'notizblock', version:3, exported:Date.now(), notebooks:await DB.all('notebooks'), pages:await DB.all('pages'), folders:await DB.all('folders'), templates:await DB.all('templates'), assets};
+}
+$('bExport').onclick = async () => {
+  flushAll();
+  const json = JSON.stringify(await fullBackupData());
   const filename = 'digital-notepad-sicherung-' + new Date().toLocaleDateString('de-CH').replace(/\./g,'-') + '.json';
   try { await deliverFile(new Blob([json], {type:'application/json'}), filename); }
   catch(e){ toast('Sicherung wurde nicht gespeichert.'); }
@@ -2363,41 +2366,64 @@ async function syncNow(){
   } catch(e){ console.error(e); syncErr = e.message || String(e); setSync(navigator.onLine ? 'error' : 'offline'); }
   finally { syncBusy = false; if(syncAgain){ syncAgain = false; scheduleSync(800); } }
 }
-/* Lesbare PDF-Kopien in OneDrive (Ordner «PDF»), gleiche Ordnerstruktur wie in der App, wieder importierbar */
+/* Lesbare Dateien in OneDrive:
+   Backup/                 tägliche Komplettsicherung (JSON), die letzten 14 Stände
+   Files/Notizbücher/...   jedes Notizbuch als JSON und PDF, Ordnerstruktur wie in der App */
 const pdfOn = () => settings.pdfCopy !== false;
-const pdfKey = () => 'nb-pdf-' + hashId(account.homeAccountId);
+const filesKey = () => 'nb-files-' + hashId(account.homeAccountId);
+const BACKUP_KEEP = 14;
 let pdfBusy = false;
 async function syncPdfs(){
   if(!pdfOn() || !account || pdfBusy) return;
   pdfBusy = true;
   try {
-    let st = {}; try { st = JSON.parse(localStorage.getItem(pdfKey())||'{}'); } catch(e){}
-    const save = () => { try { localStorage.setItem(pdfKey(), JSON.stringify(st)); } catch(e){} };
-    const books = (await DB.all('notebooks')).filter(n => n.kind!=='template'), fl = await DB.all('folders');
+    // alte Ablage «PDF/» aus der Vorversion entfernen
+    const oldKey = 'nb-pdf-' + hashId(account.homeAccountId);
+    if(localStorage.getItem(oldKey)!==null){ const r = await g(ROOT + '/PDF', {method:'DELETE'}); if(r.ok || r.status===404) localStorage.removeItem(oldKey); }
+    let st = {}; try { st = JSON.parse(localStorage.getItem(filesKey())||'{}'); } catch(e){}
+    st.nb = st.nb || {};
+    const save = () => { try { localStorage.setItem(filesKey(), JSON.stringify(st)); } catch(e){} };
+    const enc = new TextEncoder();
+
+    // 1) Backup: einmal pro Tag, wenn sich seit dem letzten Backup etwas geändert hat
+    const today = new Date().toLocaleDateString('sv-SE');   // lokales Datum JJJJ-MM-TT
+    const all = await DB.all('notebooks'), lastChange = Math.max(0, ...all.map(revOf), ...(await DB.all('folders')).map(revOf));
+    if(st.backupDay!==today && lastChange > (st.backupAt||0)){
+      const bname = `digital-notepad-sicherung-${today}.json`;
+      await putFile(ROOT + '/Backup/' + bname, enc.encode(JSON.stringify(await fullBackupData())), 'application/json');
+      st.backupDay = today; st.backupAt = Date.now(); save();
+      const list = [...(await listChildren(ROOT + '/Backup')).keys()].filter(n=>/^digital-notepad-sicherung-\d{4}-\d{2}-\d{2}\.json$/.test(n)).sort();
+      for(const old of list.slice(0, Math.max(0, list.length - BACKUP_KEEP))) await g(ROOT + '/Backup/' + encodeURIComponent(old), {method:'DELETE'});
+    }
+
+    // 2) Notizbücher als JSON und PDF
+    const books = all.filter(n => n.kind!=='template'), fl = await DB.all('folders');
     const fById = new Map(fl.map(f=>[f.id,f]));
     const seg = x => encodeURIComponent(safeName(x));
     const used = new Set();
-    const pathFor = n => {
-      const parts = []; let f = fById.get(n.folderId), g = 0;
-      while(f && g++<50){ parts.unshift(seg(f.name)); f = fById.get(f.parentId); }
-      let name = safeName(n.name), p = [...parts, encodeURIComponent(name + '.pdf')].join('/');
-      if(used.has(p.toLowerCase())) p = [...parts, encodeURIComponent(name + ' (' + n.id.slice(-4) + ').pdf')].join('/');
+    const pathFor = n => {   // ohne Endung
+      const parts = []; let f = fById.get(n.folderId), k = 0;
+      while(f && k++<50){ parts.unshift(seg(f.name)); f = fById.get(f.parentId); }
+      let p = [...parts, encodeURIComponent(safeName(n.name))].join('/');
+      if(used.has(p.toLowerCase())) p = [...parts, encodeURIComponent(safeName(n.name) + ' (' + n.id.slice(-4) + ')')].join('/');
       used.add(p.toLowerCase()); return p;
     };
-    const base = ROOT + '/PDF/';
+    const base = ROOT + '/Files/' + encodeURIComponent('Notizbücher') + '/';
+    const delBoth = async path => { let ok = true; for(const ext of ['.pdf','.json']){ const r = await g(base + path + ext, {method:'DELETE'}); if(!r.ok && r.status!==404) ok = false; } return ok; };
     const ids = new Set(books.map(n=>n.id));
-    // gelöschte Notizbücher: PDF entfernen
-    for(const [id, e] of Object.entries(st)) if(!ids.has(id)){ const r = await g(base + e.path, {method:'DELETE'}); if(r.ok || r.status===404){ delete st[id]; save(); } }
+    for(const [id, e] of Object.entries(st.nb)) if(!ids.has(id) && await delBoth(e.path)){ delete st.nb[id]; save(); }
     let done = 0;
     for(const n of books.sort((a,b)=>revOf(b)-revOf(a))){
-      const path = pathFor(n), rev = revOf(n), e = st[n.id];
+      const path = pathFor(n), rev = revOf(n), e = st.nb[n.id];
       if(e && e.r===rev && e.path===path) continue;
       if(nb && nb.id===n.id && Date.now() - revOf(nb) < 90000) continue;   // wird gerade beschrieben: später
       if(done >= 3) break;                                                  // Rest beim nächsten Sync
       const pdf = await renderNotebookPdf(n);
-      if(pdf){ await putFile(base + path, pdf, 'application/pdf'); done++; }
-      if(e && e.path!==path){ const r = await g(base + e.path, {method:'DELETE'}); if(!r.ok && r.status!==404) console.warn('PDF löschen', r.status); }
-      st[n.id] = {r:rev, path}; save();
+      if(pdf) await putFile(base + path + '.pdf', pdf, 'application/pdf');
+      await putFile(base + path + '.json', enc.encode(JSON.stringify(await notebookData([n], []))), 'application/json');
+      done++;
+      if(e && e.path!==path) await delBoth(e.path);
+      st.nb[n.id] = {r:rev, path}; save();
     }
   } finally { pdfBusy = false; }
 }
@@ -2448,10 +2474,10 @@ function renderAcct(){
     <div class="astate s-${syncState}"><i></i>${esc(syncLabel())}</div>
     <div class="arow"><button class="btn" id="aSync">Jetzt synchronisieren</button><button class="btn" id="aMenu" aria-label="Konto">⋯</button></div>`;
   $('aSync').onclick = () => syncNow();
-  $('aMenu').onclick = () => openPop($('aMenu'), `<div class="prow" style="flex-direction:column;align-items:stretch">${others.map(a=>`<button class="btn" data-acc="${esc(a.homeAccountId)}">Wechseln zu ${esc(a.username)}</button>`).join('')}<button class="btn" id="aPdf">${pdfOn() ? 'PDF-Kopien in OneDrive: an' : 'PDF-Kopien in OneDrive: aus'}</button><button class="btn" id="aAdd">Weiteres Konto hinzufügen</button><button class="btn danger" id="aOut">Abmelden</button></div>`, p => {
+  $('aMenu').onclick = () => openPop($('aMenu'), `<div class="prow" style="flex-direction:column;align-items:stretch">${others.map(a=>`<button class="btn" data-acc="${esc(a.homeAccountId)}">Wechseln zu ${esc(a.username)}</button>`).join('')}<button class="btn" id="aPdf">${pdfOn() ? 'Backup &amp; Dateien in OneDrive: an' : 'Backup &amp; Dateien in OneDrive: aus'}</button><button class="btn" id="aAdd">Weiteres Konto hinzufügen</button><button class="btn danger" id="aOut">Abmelden</button></div>`, p => {
     p.querySelectorAll('[data-acc]').forEach(b => b.onclick = () => { try { localStorage.setItem('nb-account', b.dataset.acc); } catch(e){} flushAll(); location.reload(); });
     p.querySelector('#aAdd').onclick = () => { closePop(); login(true); };
-    p.querySelector('#aPdf').onclick = () => { closePop(); settings.pdfCopy = !pdfOn(); saveSettings(); toast(pdfOn() ? 'PDF-Kopien werden im OneDrive-Ordner «PDF» abgelegt' : 'Keine neuen PDF-Kopien mehr'); if(pdfOn()) syncPdfs().catch(()=>{}); };
+    p.querySelector('#aPdf').onclick = () => { closePop(); settings.pdfCopy = !pdfOn(); saveSettings(); toast(pdfOn() ? 'Backup und Notizbücher werden in OneDrive abgelegt' : 'Keine automatische Ablage mehr in OneDrive'); if(pdfOn()) syncPdfs().catch(()=>{}); };
     p.querySelector('#aOut').onclick = async () => { closePop();
       if(!(await askConfirm('Abmelden?', 'Die Notizbücher dieses Kontos bleiben auf dem Gerät gespeichert, werden aber nicht mehr synchronisiert, bis du dich wieder anmeldest.', 'Abmelden'))) return;
       flushAll(); try { localStorage.removeItem('nb-account'); } catch(e){}

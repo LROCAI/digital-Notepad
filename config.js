@@ -1,8 +1,8 @@
 // Digital Notepad – Konfiguration für den OneDrive-Sync
-// 1) In der Microsoft-App-Registrierung die «Anwendungs-ID (Client-ID)» kopieren
-// 2) Hier zwischen die Anführungszeichen einfügen und die Datei wieder hochladen
+// Anwendungs-ID (Client-ID) aus der Microsoft-App-Registrierung zwischen die Anführungszeichen einfügen
 window.NOTIZBLOCK_CONFIG = {
-  clientId: '',              // z. B. '1a2b3c4d-....'
-  tenant: 'common',          // 'common' = private Microsoft-Konten und Geschäftskonten
-  folder: 'Apps/Notizblock'  // Ordner im OneDrive, in dem die Notizen liegen
+  clientId: '9f7d6987-7e37-49cd-93ef-90992f759824',                                      // z. B. '1a2b3c4d-....'
+  tenant: 'consumers',                                 // nur private Microsoft-Konten (outlook.com, hotmail, live)
+  redirectUri: 'https://lrocai.github.io/digital-Notepad/',
+  folder: 'Apps/Digital Notepad'                       // Ordner im OneDrive
 };

@@ -2209,7 +2209,7 @@ const CFG = window.NOTIZBLOCK_CONFIG || {};
 const IS_PWA = !!window.NOTIZBLOCK_PWA;
 const SYNC_ON = !!(CFG.clientId && window.msal);
 const SCOPES = ['Files.ReadWrite', 'User.Read'];
-var APP_VERSION = '2027-01-q';
+var APP_VERSION = '2027-01-r';
 const ROOT = '/me/drive/root:/' + (CFG.folder || 'Apps/Notizblock');
 let msalApp = null, account = null, syncState = 'off', syncBusy = false, syncAgain = false, syncTimer = 0, lastSyncAt = 0, syncErr = '', metaCache = null;
 const hashId = s => { let h = 5381; for(const c of String(s)) h = ((h<<5)+h+c.charCodeAt(0))|0; return (h>>>0).toString(36); };
@@ -2388,7 +2388,8 @@ async function syncNow(){
 }
 /* Lesbare Dateien in OneDrive:
    Backup/                 tägliche Komplettsicherung (JSON), die letzten 14 Stände
-   Files/Notizbücher/...   jedes Notizbuch als JSON und PDF, Ordnerstruktur wie in der App */
+   Files/Notizbücher/...   jedes Notizbuch als JSON und PDF, Ordnerstruktur wie in der App
+   Files/Vorlagen/         jede PDF-Vorlage als JSON und PDF */
 const pdfOn = () => settings.pdfCopy !== false;
 const filesKey = () => 'nb-files-' + hashId(account.homeAccountId);
 const BACKUP_KEEP = 14;
@@ -2418,18 +2419,18 @@ async function syncPdfs(force){
     } catch(e){ console.error('Backup', e); errs.push('Backup: ' + (e.message || e)); }
 
     // 2) Notizbücher als JSON und PDF
-    const books = all.filter(n => n.kind!=='template'), fl = await DB.all('folders');
+    const books = all, fl = await DB.all('folders');
     const fById = new Map(fl.map(f=>[f.id,f]));
     const seg = x => encodeURIComponent(safeName(x));
     const used = new Set();
-    const pathFor = n => {   // ohne Endung
-      const parts = []; let f = fById.get(n.folderId), k = 0;
-      while(f && k++<50){ parts.unshift(seg(f.name)); f = fById.get(f.parentId); }
+    const pathFor = n => {   // ohne Endung, relativ zu Files/
+      const tpl = n.kind==='template', parts = [encodeURIComponent(tpl ? 'Vorlagen' : 'Notizbücher')]; let f = tpl ? null : fById.get(n.folderId), k = 0;
+      while(f && k++<50){ parts.splice(1, 0, seg(f.name)); f = fById.get(f.parentId); }
       let p = [...parts, encodeURIComponent(safeName(n.name))].join('/');
       if(used.has(p.toLowerCase())) p = [...parts, encodeURIComponent(safeName(n.name) + ' (' + n.id.slice(-4) + ')')].join('/');
       used.add(p.toLowerCase()); return p;
     };
-    const base = ROOT + '/Files/' + encodeURIComponent('Notizbücher') + '/';
+    const base = ROOT + '/Files/';
     const delBoth = async path => { let ok = true; for(const ext of ['.pdf','.json']){ const r = await g(base + path + ext, {method:'DELETE'}); if(!r.ok && r.status!==404) ok = false; } return ok; };
     const ids = new Set(books.map(n=>n.id));
     for(const [id, e] of Object.entries(st.nb)) if(!ids.has(id) && await delBoth(e.path)){ delete st.nb[id]; save(); }

@@ -589,6 +589,8 @@ const L3 = l => ({en:0, fr:1, it:2})[l];
 const W = (de, lang) => { const e = D[de]; return e ? e[L3(lang)] : de; };
 // Muster für Texte mit Namen und Zahlen
 const P = [
+ [/^Ablage läuft: (\d+) von (\d+) …$/, (l,a,b) => [`Saving: ${a} of ${b} …`,`Enregistrement : ${a} sur ${b} …`,`Salvataggio: ${a} di ${b} …`][L3(l)]],
+ [/^Backup & Dateien abgelegt um (.+) \((\d+) ausstehend, wird gerade bearbeitet\)$/, (l,a,b) => [`Backup & files saved at ${a} (${b} pending, being edited)`,`Sauvegarde et fichiers enregistrés à ${a} (${b} en attente, en cours de modification)`,`Backup e file salvati alle ${a} (${b} in attesa, in modifica)`][L3(l)]],
  [/^Backup & Dateien abgelegt um (.+)$/, (l,a) => [`Backup & files saved at ${a}`,`Sauvegarde et fichiers enregistrés à ${a}`,`Backup e file salvati alle ${a}`][L3(l)]],
  [/^Ablage-Fehler: (.+)$/, (l,a) => [`Saving error: ${a}`,`Erreur d’enregistrement : ${a}`,`Errore di salvataggio: ${a}`][L3(l)]],
  [/^«(.+)» importiert$/, (l,a) => [`«${a}» imported`,`«${a}» importé`,`«${a}» importato`][L3(l)]],
@@ -2209,7 +2211,7 @@ const CFG = window.NOTIZBLOCK_CONFIG || {};
 const IS_PWA = !!window.NOTIZBLOCK_PWA;
 const SYNC_ON = !!(CFG.clientId && window.msal);
 const SCOPES = ['Files.ReadWrite', 'User.Read'];
-var APP_VERSION = '2027-01-r';
+var APP_VERSION = '2027-01-s';
 const ROOT = '/me/drive/root:/' + (CFG.folder || 'Apps/Notizblock');
 let msalApp = null, account = null, syncState = 'off', syncBusy = false, syncAgain = false, syncTimer = 0, lastSyncAt = 0, syncErr = '', metaCache = null;
 const hashId = s => { let h = 5381; for(const c of String(s)) h = ((h<<5)+h+c.charCodeAt(0))|0; return (h>>>0).toString(36); };
@@ -2434,12 +2436,13 @@ async function syncPdfs(force){
     const delBoth = async path => { let ok = true; for(const ext of ['.pdf','.json']){ const r = await g(base + path + ext, {method:'DELETE'}); if(!r.ok && r.status!==404) ok = false; } return ok; };
     const ids = new Set(books.map(n=>n.id));
     for(const [id, e] of Object.entries(st.nb)) if(!ids.has(id) && await delBoth(e.path)){ delete st.nb[id]; save(); }
-    let done = 0;
-    for(const n of books.sort((a,b)=>revOf(b)-revOf(a))) try {
-      const path = pathFor(n), rev = revOf(n), e = st.nb[n.id];
-      if(e && e.r===rev && e.path===path) continue;
-      if(nb && nb.id===n.id && Date.now() - revOf(nb) < 90000) continue;   // wird gerade beschrieben: später
-      if(done >= 3) break;                                                  // Rest beim nächsten Sync
+    const todo = books.sort((a,b)=>revOf(b)-revOf(a)).map(n => ({n, path:pathFor(n)})).filter(({n, path}) => { const e = st.nb[n.id]; return !(e && e.r===revOf(n) && e.path===path); });
+    let done = 0, waiting = 0;
+    filesStatus.total = todo.length; filesStatus.done = 0;
+    for(const {n, path} of todo) try {
+      const rev = revOf(n), e = st.nb[n.id];
+      if(nb && nb.id===n.id && Date.now() - revOf(nb) < 90000){ waiting++; continue; }   // wird gerade beschrieben: später
+      filesStatus.done = done; renderAcct();
       const pdf = await renderNotebookPdf(n);
       if(pdf) await putFile(base + path + '.pdf', pdf, 'application/pdf');
       await putFile(base + path + '.json', enc.encode(JSON.stringify(await notebookData([n], []))), 'application/json');
@@ -2447,8 +2450,9 @@ async function syncPdfs(force){
       if(e && e.path!==path) await delBoth(e.path);
       st.nb[n.id] = {r:rev, path}; save();
     } catch(e){ console.error('Notizbuch-Datei', e); errs.push(`«${n.name}»: ` + (e.message || e)); if(errs.length > 3) break; }
+    filesStatus.waiting = waiting;
   } catch(e){ errs.push(e.message || String(e)); }
-  finally { pdfBusy = false; filesStatus = {at:Date.now(), err:errs.join(' · ')}; renderAcct(); }
+  finally { pdfBusy = false; filesStatus = {at:Date.now(), err:errs.join(' · '), waiting:filesStatus.waiting||0}; renderAcct(); }
 }
 async function refreshAfterSync(changedPages, books){
   if(nb){
@@ -2495,7 +2499,7 @@ function renderAcct(){
   const others = msalApp.getAllAccounts().filter(a=>a.homeAccountId!==account.homeAccountId);
   box.innerHTML = `<div class="aname" translate="no">${esc(account.name || account.username)}<small>${esc(account.username)}</small></div>
     <div class="astate s-${syncState}"><i></i>${esc(syncLabel())}</div>
-    ${pdfOn() ? `<div class="astate ${filesStatus.err ? 's-error' : (filesStatus.at ? 's-ok' : '')}"><i></i>${filesStatus.err ? 'Ablage-Fehler: ' + esc(filesStatus.err) : (pdfBusy ? 'Backup &amp; Dateien werden abgelegt …' : (filesStatus.at ? 'Backup &amp; Dateien abgelegt um ' + new Date(filesStatus.at).toLocaleTimeString(LOCALE[LANG],{hour:'2-digit',minute:'2-digit'}) : 'Backup &amp; Dateien: ausstehend'))}</div>` : ''}
+    ${pdfOn() ? `<div class="astate ${filesStatus.err ? 's-error' : (filesStatus.at ? 's-ok' : '')}"><i></i>${filesStatus.err ? 'Ablage-Fehler: ' + esc(filesStatus.err) : (pdfBusy ? (filesStatus.total ? `Ablage läuft: ${Math.min(filesStatus.done+1, filesStatus.total)} von ${filesStatus.total} …` : 'Backup &amp; Dateien werden abgelegt …') : (filesStatus.at ? 'Backup &amp; Dateien abgelegt um ' + new Date(filesStatus.at).toLocaleTimeString(LOCALE[LANG],{hour:'2-digit',minute:'2-digit'}) + (filesStatus.waiting ? ` (${filesStatus.waiting} ausstehend, wird gerade bearbeitet)` : '') : 'Backup &amp; Dateien: ausstehend'))}</div>` : ''}
     <div class="astate" translate="no" style="opacity:.7">Version ${APP_VERSION}</div>
     <div class="arow"><button class="btn" id="aSync">Jetzt synchronisieren</button><button class="btn" id="aMenu" aria-label="Konto">⋯</button></div>`;
   $('aSync').onclick = () => { forceFiles = true; syncNow(); };

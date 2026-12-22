@@ -181,7 +181,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
     <p class="hint">Ordner wie im Explorer: Notizbücher und Ordner per Drag &amp; Drop (Maus) oder über «⋯ › Verschieben» einsortieren. PDF-Vorlagen bleiben als Original geschützt; erstelle eine Kopie, um eine eigene Version zu bearbeiten, oder eine Notiz pro Gespräch. Über «⋯ › Teilen / Exportieren» speicherst du Notizbücher und Notizen als PDF oder JSON in deiner Cloud.</p><p class="hint" style="margin-top:8px">Funktioniert mit Apple Pencil (iPad, Safari), Microsoft Surface Pen und Lenovo Pen (Windows, Edge/Chrome) sowie Android-Stiften (Chrome).</p>
     <footer class="foot">© Rocco Lauria 2027</footer>
   </div>
-  <input type="file" id="fImport" accept="application/json,.json,text/plain,.txt" hidden>
+  <input type="file" id="fImport" accept="application/json,.json,text/plain,.txt,application/pdf,.pdf" hidden>
   <input type="file" id="fPdf" accept="application/pdf,.pdf" hidden>
 </section>
 
@@ -422,6 +422,15 @@ const D = {
 'Herunterladen':['Download','Télécharger','Scarica'],
 'Datei übergeben':['File handed over','Fichier transmis','File inviato'],
 'Teilen nicht möglich, die Datei wird heruntergeladen.':['Sharing not possible, downloading the file instead.','Partage impossible, le fichier est téléchargé.','Condivisione non possibile, il file viene scaricato.'],
+'PDF-Kopien in OneDrive: an':['PDF copies in OneDrive: on','Copies PDF dans OneDrive : activé','Copie PDF in OneDrive: attivo'],
+'PDF-Kopien in OneDrive: aus':['PDF copies in OneDrive: off','Copies PDF dans OneDrive : désactivé','Copie PDF in OneDrive: disattivo'],
+'PDF-Kopien werden im OneDrive-Ordner «PDF» abgelegt':['PDF copies are saved in the OneDrive folder «PDF»','Les copies PDF sont enregistrées dans le dossier OneDrive «PDF»','Le copie PDF vengono salvate nella cartella OneDrive «PDF»'],
+'Keine neuen PDF-Kopien mehr':['No more new PDF copies','Plus de nouvelles copies PDF','Nessuna nuova copia PDF'],
+'Notizbuch ist schon vorhanden':['Notebook already exists','Le carnet existe déjà','Il quaderno esiste già'],
+'Als Kopie importieren':['Import as copy','Importer comme copie','Importa come copia'],
+'Ersetzen':['Replace','Remplacer','Sostituisci'],
+'Import fehlgeschlagen.':['Import failed.','Échec de l’importation.','Importazione non riuscita.'],
+'Dieses PDF enthält keine Notizbuch-Daten. Importieren lassen sich PDFs, die mit Digital Notepad erstellt wurden.':['This PDF contains no notebook data. Only PDFs created with Digital Notepad can be imported.','Ce PDF ne contient pas de données de carnet. Seuls les PDF créés avec Digital Notepad peuvent être importés.','Questo PDF non contiene dati del quaderno. Si possono importare solo PDF creati con Digital Notepad.'],
 'Datei gespeichert':['File saved','Fichier enregistré','File salvato'],
 'Dieses Notizbuch ist leer.':['This notebook is empty.','Ce carnet est vide.','Questo quaderno è vuoto.'],
 '» teilen':['» – share','» – partager','» – condividi'],
@@ -578,6 +587,8 @@ const L3 = l => ({en:0, fr:1, it:2})[l];
 const W = (de, lang) => { const e = D[de]; return e ? e[L3(lang)] : de; };
 // Muster für Texte mit Namen und Zahlen
 const P = [
+ [/^«(.+)» importiert$/, (l,a) => [`«${a}» imported`,`«${a}» importé`,`«${a}» importato`][L3(l)]],
+ [/^«(.+)» gibt es in der App bereits\. Ersetzen überschreibt es mit dem Stand aus dem PDF\.$/, (l,a) => [`«${a}» already exists in the app. Replace overwrites it with the version from the PDF.`,`«${a}» existe déjà dans l’app. Remplacer l’écrase avec la version du PDF.`,`«${a}» esiste già nell’app. Sostituisci lo sovrascrive con la versione del PDF.`][L3(l)]],
  [/^Seite (\d+) \/ (\d+)$/, (l,a,b) => `${W('Seite',l)} ${a} / ${b}`],
  [/^Seite (\d+)$/, (l,a) => `${W('Seite',l)} ${a}`],
  [/^Seite (\d+) von (\d+) wird exportiert …$/, (l,a,b) => [`Exporting page ${a} of ${b} …`,`Export de la page ${a} sur ${b} …`,`Esportazione pagina ${a} di ${b} …`][L3(l)]],
@@ -1406,42 +1417,55 @@ function shareMenu(anchor, n){
     p.querySelector('#xJson').onclick = () => { closePop(); exportJson([n], [], n.name); };
   });
 }
-async function exportJson(books, folderList, name){
-  flushAll();
+async function notebookData(books, folderList){
   const pages = [], used = new Set();
   for(const n of books){ for(const p of await DB.byNb(n.id)){ pages.push(p); if(p.bg) used.add(p.bg); } if(n.thumb) used.add(n.thumb); }
   const assets = [];
   for(const id of used){ const a = await DB.get('assets', id); if(a) assets.push({id:a.id, w:a.w, h:a.h, data:await blobToDataUrl(a.blob)}); }
-  const data = {app:'notizblock', version:3, exported:Date.now(), notebooks:books, pages, folders:folderList, templates:[], assets};
+  return {app:'notizblock', version:3, exported:Date.now(), notebooks:books, pages, folders:folderList, templates:[], assets};
+}
+async function exportJson(books, folderList, name){
+  flushAll();
+  const data = await notebookData(books, folderList);
   await deliverFile(new Blob([JSON.stringify(data)], {type:'application/json'}), safeName(name) + '.json');
+}
+/* PDF eines Notizbuchs: Seiten als Bilder + eingebettete Notizbuch-Daten, damit das PDF wieder importierbar ist */
+async function renderNotebookPdf(n, onPage){
+  const map = new Map((await DB.byNb(n.id)).map(p=>[p.id,p])), list = n.pageOrder.map(id=>map.get(id)).filter(Boolean);
+  if(!list.length) return null;
+  const out = [];
+  for(let i=0;i<list.length;i++){
+    const p = list[i]; onPage && onPage(i, list.length);
+    const H0 = p.h || PAGE_H, W = 1400, H = Math.round(W*H0/PAGE_W);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const ctx = c.getContext('2d'); const k = W/PAGE_W; ctx.setTransform(k,0,0,k,0,0);
+    drawTemplate(ctx, p.template, p.paper, H0);
+    if(p.bg){ await loadBmp(p.bg); const bm = bmpCache.get(p.bg); if(bm) ctx.drawImage(bm, 0, 0, PAGE_W, H0); }
+    for(const s of p.strokes) drawStroke(ctx, s);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .9));
+    out.push({w:595.28, h:595.28*H0/PAGE_W, pw:W, ph:H, jpg:new Uint8Array(await blob.arrayBuffer())});
+    c.width = c.height = 0;
+  }
+  const json = new TextEncoder().encode(JSON.stringify(await notebookData([n], [])));
+  let attach = {data:json, flate:false};
+  if(window.CompressionStream){ try { attach = {data:new Uint8Array(await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer()), flate:true, raw:json.length}; } catch(e){} }
+  return buildPdf(out, attach);
 }
 async function exportPdf(n){
   flushAll(); if(nb && nb.id===n.id) await DB.put('notebooks', nb);
-  const map = new Map((await DB.byNb(n.id)).map(p=>[p.id,p])), list = n.pageOrder.map(id=>map.get(id)).filter(Boolean);
-  if(!list.length){ toast('Dieses Notizbuch ist leer.'); return; }
-  const b = busy('PDF wird erstellt …'), out = [];
-  try {
-    for(let i=0;i<list.length;i++){
-      const p = list[i]; b.set(`Seite ${i+1} von ${list.length} wird exportiert …`, i/list.length);
-      const H0 = p.h || PAGE_H, W = 1400, H = Math.round(W*H0/PAGE_W);
-      const c = document.createElement('canvas'); c.width = W; c.height = H;
-      const ctx = c.getContext('2d'); const k = W/PAGE_W; ctx.setTransform(k,0,0,k,0,0);
-      drawTemplate(ctx, p.template, p.paper, H0);
-      if(p.bg){ await loadBmp(p.bg); const bm = bmpCache.get(p.bg); if(bm) ctx.drawImage(bm, 0, 0, PAGE_W, H0); }
-      for(const s of p.strokes) drawStroke(ctx, s);
-      const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .9));
-      out.push({w:595.28, h:595.28*H0/PAGE_W, pw:W, ph:H, jpg:new Uint8Array(await blob.arrayBuffer())});
-      c.width = c.height = 0;
-    }
-  } finally { b.close(); }
-  await deliverFile(new Blob([buildPdf(out)], {type:'application/pdf'}), safeName(n.name) + '.pdf');
+  const b = busy('PDF wird erstellt …'); let pdf;
+  try { pdf = await renderNotebookPdf(n, (i, t) => b.set(`Seite ${i+1} von ${t} wird exportiert …`, i/t)); }
+  finally { b.close(); }
+  if(!pdf){ toast('Dieses Notizbuch ist leer.'); return; }
+  await deliverFile(new Blob([pdf], {type:'application/pdf'}), safeName(n.name) + '.pdf');
 }
-function buildPdf(pages){
+function buildPdf(pages, attach){
   const enc = new TextEncoder(), chunks = [], offs = []; let len = 0;
   const push = x => { const b = typeof x==='string' ? enc.encode(x) : x; chunks.push(b); len += b.length; };
   const obj = (num, parts) => { offs[num] = len; push(`${num} 0 obj\n`); parts.forEach(push); push('\nendobj\n'); };
   push('%PDF-1.4\n'); push(new Uint8Array([37,226,227,207,211,10]));
-  obj(1, ['<< /Type /Catalog /Pages 2 0 R >>']);
+  const ef = 3 + pages.length*3, names = attach ? ` /Names << /EmbeddedFiles << /Names [(digital-notepad.json) ${ef+1} 0 R] >> >> /PageMode /UseAttachments` : '';
+  obj(1, [`<< /Type /Catalog /Pages 2 0 R${names} >>`]);
   obj(2, [`<< /Type /Pages /Kids [${pages.map((_,i)=>`${3+i*3} 0 R`).join(' ')}] /Count ${pages.length} >>`]);
   pages.forEach((p, i) => {
     const po = 3+i*3, w = p.w.toFixed(2), h = p.h.toFixed(2), cs = `q ${w} 0 0 ${h} 0 0 cm /Im0 Do Q`;
@@ -1449,7 +1473,11 @@ function buildPdf(pages){
     obj(po+1, [`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`]);
     obj(po+2, [`<< /Type /XObject /Subtype /Image /Width ${p.pw} /Height ${p.ph} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpg.length} >>\nstream\n`, p.jpg, '\nendstream']);
   });
-  const total = 3 + pages.length*3, xref = len;
+  if(attach){
+    obj(ef, [`<< /Type /EmbeddedFile /Subtype /application#2Fjson /DigitalNotepad 1${attach.flate ? ' /Filter /FlateDecode' : ''} /Params << /Size ${attach.raw || attach.data.length} >> /Length ${attach.data.length} >>\nstream\n`, attach.data, '\nendstream']);
+    obj(ef+1, [`<< /Type /Filespec /F (digital-notepad.json) /UF (digital-notepad.json) /EF << /F ${ef} 0 R >> /Desc (Digital Notepad - Notizbuch-Daten zum Wiederimportieren) >>`]);
+  }
+  const total = 3 + pages.length*3 + (attach ? 2 : 0), xref = len;
   let x = `xref\n0 ${total}\n0000000000 65535 f \n`;
   for(let k=1;k<total;k++) x += String(offs[k]).padStart(10,'0') + ' 00000 n \n';
   push(x); push(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
@@ -1470,21 +1498,64 @@ $('bExport').onclick = async () => {
   catch(e){ toast('Sicherung wurde nicht gespeichert.'); }
 };
 $('bImport').onclick = () => $('fImport').click();
+/* Notizbuch-Daten aus einem Digital-Notepad-PDF lesen (null, wenn keine eingebettet sind) */
+async function pdfNotebookData(buf){
+  const u8 = new Uint8Array(buf), txt = new TextDecoder('latin1').decode(u8);
+  const at = txt.lastIndexOf('/DigitalNotepad 1'); if(at < 0) return null;
+  const dictStart = txt.lastIndexOf('<<', at), sIdx = txt.indexOf('stream', at); if(sIdx < 0) return null;
+  const dict = txt.slice(dictStart, sIdx), len = +(dict.match(/\/Length (\d+)/)||[])[1];
+  let off = sIdx + 6; if(u8[off]===13) off++; if(u8[off]===10) off++;
+  let data = u8.subarray(off, off + len);
+  if(/\/FlateDecode/.test(dict)) data = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+  const j = JSON.parse(new TextDecoder().decode(data));
+  return j && j.app==='notizblock' ? j : null;
+}
+function askChoice(title, text, buttons){
+  return new Promise(res => {
+    const d = modal(`<form method="dialog"><h3>${esc(title)}</h3><p>${esc(text)}</p><div class="row" style="flex-wrap:wrap">${buttons.map((b,i)=>`<button class="btn${i===0?' primary':''}" value="${b[0]}">${esc(b[1])}</button>`).join('')}<button class="btn" value="cancel">Abbrechen</button></div></form>`);
+    d.addEventListener('close', ()=>res(d.returnValue && d.returnValue!=='cancel' ? d.returnValue : null));
+  });
+}
+function asCopy(data){
+  const pid = new Map(), nid = new Map();
+  for(const n of data.notebooks) nid.set(n.id, uid());
+  for(const p of data.pages) pid.set(p.id, uid());
+  const now = Date.now();
+  data.pages = data.pages.map(p => ({...p, id:pid.get(p.id), notebookId:nid.get(p.notebookId)||p.notebookId, created:now, updated:now}));
+  data.notebooks = data.notebooks.map(n => ({...n, id:nid.get(n.id), name:n.name + ' (Kopie)', pageOrder:(n.pageOrder||[]).map(x=>pid.get(x)||x), created:now, updated:now}));
+  return data;
+}
+async function importData(data, fromPdf){
+  if(fromPdf){
+    const have = new Set((await DB.all('notebooks')).map(n=>n.id));
+    if(data.notebooks.some(n=>have.has(n.id))){
+      const c = await askChoice('Notizbuch ist schon vorhanden', `«${data.notebooks[0].name}» gibt es in der App bereits. Ersetzen überschreibt es mit dem Stand aus dem PDF.`, [['copy','Als Kopie importieren'],['replace','Ersetzen']]);
+      if(!c) return;
+      if(c==='copy') data = asCopy(data);
+      else for(const n of data.notebooks) for(const p of await DB.byNb(n.id)) if(!data.pages.some(x=>x.id===p.id)){ await DB.del('pages', p.id); await tomb('pg', p.id); }
+    }
+  }
+  for(const a of data.assets||[]) await DB.put('assets', {id:a.id, w:a.w, h:a.h, blob:dataUrlToBlob(a.data)});
+  for(const t of data.templates||[]) await DB.put('templates', t);
+  for(const x of data.folders||[]) await putMeta('folders', x);
+  for(const p of data.pages) await DB.put('pages', p);
+  for(const n of data.notebooks) await putMeta('notebooks', n);
+  await migrateTemplates();
+  const fids = new Set((await DB.all('folders')).map(x=>x.id)), here = fromPdf ? curFolder() : null;
+  for(const n of data.notebooks) if(n.folderId && !fids.has(n.folderId)){ n.folderId = here && fids.has(here) ? here : null; await putMeta('notebooks', n); }
+  searchIdx = null;
+  toast(fromPdf ? `«${data.notebooks[0].name}» importiert` : `${data.notebooks.length} Notizbuch/-bücher wiederhergestellt`); showLibrary();
+}
 $('fImport').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if(!f) return;
+  const isPdf = /\.pdf$/i.test(f.name) || f.type==='application/pdf';
+  let data = null;
   try {
-    const data = JSON.parse(await f.text());
-    if(data.app!=='notizblock') throw 0;
-    for(const a of data.assets||[]) await DB.put('assets', {id:a.id, w:a.w, h:a.h, blob:dataUrlToBlob(a.data)});
-    for(const t of data.templates||[]) await DB.put('templates', t);
-    for(const x of data.folders||[]) await putMeta('folders', x);
-    for(const p of data.pages) await DB.put('pages', p);
-    for(const n of data.notebooks) await putMeta('notebooks', n);
-    await migrateTemplates();
-    const fids = new Set((await DB.all('folders')).map(x=>x.id));
-    for(const n of data.notebooks) if(n.folderId && !fids.has(n.folderId)){ n.folderId = null; await putMeta('notebooks', n); }
-    toast(`${data.notebooks.length} Notizbuch/-bücher wiederhergestellt`); showLibrary();
-  } catch(err){ toast('Diese Datei ist keine gültige Sicherung.'); }
+    if(isPdf) data = await pdfNotebookData(await f.arrayBuffer());
+    else { data = JSON.parse(await f.text()); if(data.app!=='notizblock') data = null; }
+  } catch(err){ data = null; }
+  if(!data){ toast(isPdf ? 'Dieses PDF enthält keine Notizbuch-Daten. Importieren lassen sich PDFs, die mit Digital Notepad erstellt wurden.' : 'Diese Datei ist keine gültige Sicherung.', isPdf ? 5000 : 2600); return; }
+  try { await importData(data, isPdf); } catch(err){ console.error(err); toast('Import fehlgeschlagen.'); }
 };
 
 /* ---------- Editor öffnen ---------- */
@@ -2288,8 +2359,47 @@ async function syncNow(){
     flushAll(); if(nb) await DB.put('notebooks', nb);
     for(let i=0; i<3; i++) if(await syncOnce()) break;
     lastSyncAt = Date.now(); syncErr = ''; setSync('ok');
+    syncPdfs().catch(e => console.warn('PDF-Kopie', e));
   } catch(e){ console.error(e); syncErr = e.message || String(e); setSync(navigator.onLine ? 'error' : 'offline'); }
   finally { syncBusy = false; if(syncAgain){ syncAgain = false; scheduleSync(800); } }
+}
+/* Lesbare PDF-Kopien in OneDrive (Ordner «PDF»), gleiche Ordnerstruktur wie in der App, wieder importierbar */
+const pdfOn = () => settings.pdfCopy !== false;
+const pdfKey = () => 'nb-pdf-' + hashId(account.homeAccountId);
+let pdfBusy = false;
+async function syncPdfs(){
+  if(!pdfOn() || !account || pdfBusy) return;
+  pdfBusy = true;
+  try {
+    let st = {}; try { st = JSON.parse(localStorage.getItem(pdfKey())||'{}'); } catch(e){}
+    const save = () => { try { localStorage.setItem(pdfKey(), JSON.stringify(st)); } catch(e){} };
+    const books = (await DB.all('notebooks')).filter(n => n.kind!=='template'), fl = await DB.all('folders');
+    const fById = new Map(fl.map(f=>[f.id,f]));
+    const seg = x => encodeURIComponent(safeName(x));
+    const used = new Set();
+    const pathFor = n => {
+      const parts = []; let f = fById.get(n.folderId), g = 0;
+      while(f && g++<50){ parts.unshift(seg(f.name)); f = fById.get(f.parentId); }
+      let name = safeName(n.name), p = [...parts, encodeURIComponent(name + '.pdf')].join('/');
+      if(used.has(p.toLowerCase())) p = [...parts, encodeURIComponent(name + ' (' + n.id.slice(-4) + ').pdf')].join('/');
+      used.add(p.toLowerCase()); return p;
+    };
+    const base = ROOT + '/PDF/';
+    const ids = new Set(books.map(n=>n.id));
+    // gelöschte Notizbücher: PDF entfernen
+    for(const [id, e] of Object.entries(st)) if(!ids.has(id)){ const r = await g(base + e.path, {method:'DELETE'}); if(r.ok || r.status===404){ delete st[id]; save(); } }
+    let done = 0;
+    for(const n of books.sort((a,b)=>revOf(b)-revOf(a))){
+      const path = pathFor(n), rev = revOf(n), e = st[n.id];
+      if(e && e.r===rev && e.path===path) continue;
+      if(nb && nb.id===n.id && Date.now() - revOf(nb) < 90000) continue;   // wird gerade beschrieben: später
+      if(done >= 3) break;                                                  // Rest beim nächsten Sync
+      const pdf = await renderNotebookPdf(n);
+      if(pdf){ await putFile(base + path, pdf, 'application/pdf'); done++; }
+      if(e && e.path!==path){ const r = await g(base + e.path, {method:'DELETE'}); if(!r.ok && r.status!==404) console.warn('PDF löschen', r.status); }
+      st[n.id] = {r:rev, path}; save();
+    }
+  } finally { pdfBusy = false; }
 }
 async function refreshAfterSync(changedPages, books){
   if(nb){
@@ -2338,9 +2448,10 @@ function renderAcct(){
     <div class="astate s-${syncState}"><i></i>${esc(syncLabel())}</div>
     <div class="arow"><button class="btn" id="aSync">Jetzt synchronisieren</button><button class="btn" id="aMenu" aria-label="Konto">⋯</button></div>`;
   $('aSync').onclick = () => syncNow();
-  $('aMenu').onclick = () => openPop($('aMenu'), `<div class="prow" style="flex-direction:column;align-items:stretch">${others.map(a=>`<button class="btn" data-acc="${esc(a.homeAccountId)}">Wechseln zu ${esc(a.username)}</button>`).join('')}<button class="btn" id="aAdd">Weiteres Konto hinzufügen</button><button class="btn danger" id="aOut">Abmelden</button></div>`, p => {
+  $('aMenu').onclick = () => openPop($('aMenu'), `<div class="prow" style="flex-direction:column;align-items:stretch">${others.map(a=>`<button class="btn" data-acc="${esc(a.homeAccountId)}">Wechseln zu ${esc(a.username)}</button>`).join('')}<button class="btn" id="aPdf">${pdfOn() ? 'PDF-Kopien in OneDrive: an' : 'PDF-Kopien in OneDrive: aus'}</button><button class="btn" id="aAdd">Weiteres Konto hinzufügen</button><button class="btn danger" id="aOut">Abmelden</button></div>`, p => {
     p.querySelectorAll('[data-acc]').forEach(b => b.onclick = () => { try { localStorage.setItem('nb-account', b.dataset.acc); } catch(e){} flushAll(); location.reload(); });
     p.querySelector('#aAdd').onclick = () => { closePop(); login(true); };
+    p.querySelector('#aPdf').onclick = () => { closePop(); settings.pdfCopy = !pdfOn(); saveSettings(); toast(pdfOn() ? 'PDF-Kopien werden im OneDrive-Ordner «PDF» abgelegt' : 'Keine neuen PDF-Kopien mehr'); if(pdfOn()) syncPdfs().catch(()=>{}); };
     p.querySelector('#aOut').onclick = async () => { closePop();
       if(!(await askConfirm('Abmelden?', 'Die Notizbücher dieses Kontos bleiben auf dem Gerät gespeichert, werden aber nicht mehr synchronisiert, bis du dich wieder anmeldest.', 'Abmelden'))) return;
       flushAll(); try { localStorage.removeItem('nb-account'); } catch(e){}

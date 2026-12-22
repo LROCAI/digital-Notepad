@@ -2211,7 +2211,7 @@ const CFG = window.NOTIZBLOCK_CONFIG || {};
 const IS_PWA = !!window.NOTIZBLOCK_PWA;
 const SYNC_ON = !!(CFG.clientId && window.msal);
 const SCOPES = ['Files.ReadWrite', 'User.Read'];
-var APP_VERSION = '2027-01-s';
+var APP_VERSION = '2027-01-t';
 const ROOT = '/me/drive/root:/' + (CFG.folder || 'Apps/Notizblock');
 let msalApp = null, account = null, syncState = 'off', syncBusy = false, syncAgain = false, syncTimer = 0, lastSyncAt = 0, syncErr = '', metaCache = null;
 const hashId = s => { let h = 5381; for(const c of String(s)) h = ((h<<5)+h+c.charCodeAt(0))|0; return (h>>>0).toString(36); };
@@ -2475,7 +2475,13 @@ async function refreshAfterSync(changedPages, books){
 async function maybeAdoptLocal(){
   if(!account) return;
   const key = 'nb-adopt-' + hashId(account.homeAccountId);
-  try { if(localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch(e){}
+  try {
+    if(localStorage.getItem(key)) return;
+    // Notizen ohne Konto nur dem ersten Konto anbieten, damit z. B. private Notizen nicht ins Geschäftskonto wandern
+    const other = Object.keys(localStorage).some(k => k.startsWith('nb-adopt-') && k!==key);
+    localStorage.setItem(key, '1');
+    if(other) return;
+  } catch(e){}
   if((await DB.all('notebooks')).length) return;
   const B = makeDB(); await B.open('notizblock'); if(!B.ok) return;
   const books = await B.all('notebooks'); if(!books.length) return;

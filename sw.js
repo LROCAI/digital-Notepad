@@ -1,5 +1,5 @@
 // Digital Notepad – Offline-Cache. Bei jeder neuen Version VERSION erhöhen.
-const VERSION = 'nb-2027-02-j';
+const VERSION = 'nb-2027-02-k';
 const OCR = 'nb-ocr-1', OCR_FILE = /\/ocr-(modell\.onnx|ort\.mjs|ort-wasm\.mjs|ort\.wasm|woerter\.txt)$/;   // grosse Dateien der Texterkennung bleiben bei Updates erhalten
 const SHELL = ['./', 'index.html', 'config.js', 'app-blau.webmanifest', 'vendor/msal-browser.min.js', 'vendor/pdf.min.js', 'vendor/pdf.worker.min.js', 'rl-blau-icon-192.png', 'rl-blau-icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, {cache:'reload'})))).then(() => self.skipWaiting())); });

@@ -50,13 +50,24 @@ function ctc(lp, t0, t1, text){
   }
   return S>1 ? add(a[S-1], a[S-2]) : a[0];
 }
+/* Für die Suche: pro Zeitschritt die 6 wahrscheinlichsten Zeichen mit Abstand zum besten (1/16 Schritte) */
+function sparse(lp, T){
+  const K = 6, o = new Uint8Array(T*K*2), id = new Int32Array(K), v = new Float32Array(K);
+  for(let t=0;t<T;t++){
+    v.fill(-Infinity);
+    for(let c=0;c<C;c++){ const x = lp[t*C+c]; if(x<=v[K-1]) continue; let i = K-1; while(i>0 && v[i-1]<x){ v[i] = v[i-1]; id[i] = id[i-1]; i--; } v[i] = x; id[i] = c; }
+    for(let i=0;i<K;i++){ o[(t*K+i)*2] = id[i]; o[(t*K+i)*2+1] = Math.min(255, Math.round((v[0]-v[i])*16)); }
+  }
+  return o;
+}
 function read(logits, T, opt){
   const lp = new Float32Array(T*C);
   for(let t=0;t<T;t++){ let m = -Infinity; for(let c=0;c<C;c++) m = Math.max(m, logits[t*C+c]); let z = 0; for(let c=0;c<C;c++) z += Math.exp(logits[t*C+c]-m); const n = m+Math.log(z); for(let c=0;c<C;c++) lp[t*C+c] = logits[t*C+c]-n; }
+  const post = opt.post ? sparse(lp, T) : undefined;
   const seq = []; let prev = 0;
   for(let t=0;t<T;t++){ let k = 0; for(let c=1;c<C;c++) if(lp[t*C+c]>lp[t*C+k]) k = c; if(k && k!==prev) seq.push({ch:CHARS[k-1], t}); prev = k; }
   const raw = seq.map(x=>x.ch).join('');
-  if(!opt.dict) return {raw, text:raw};
+  if(!opt.dict) return {raw, text:raw, post};
   let out = '', i = 0;
   while(i<seq.length){
     if(!/[A-Za-zÄÖÜäöüß]/.test(seq[i].ch)){ out += seq[i].ch; i++; continue; }
@@ -77,7 +88,7 @@ function read(logits, T, opt){
     }
     out += best; i = j;
   }
-  return {raw, text:out};
+  return {raw, text:out, post};
 }
 async function load(){
   if(session) return;
